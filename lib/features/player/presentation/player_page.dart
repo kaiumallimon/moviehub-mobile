@@ -872,11 +872,15 @@ class _PlayerPageState extends State<PlayerPage> {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.surface,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (_) => StatefulBuilder(
-        builder: (_, setSheet) => Padding(
+        builder: (_, setSheet) => SizedBox(
+          height: MediaQuery.sizeOf(context).height,
+          child: SingleChildScrollView(
+            child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
@@ -936,6 +940,8 @@ class _PlayerPageState extends State<PlayerPage> {
               ),
             ),
           ]),
+            ),
+          ),
         ),
       ),
     ).whenComplete(_scheduleHide);

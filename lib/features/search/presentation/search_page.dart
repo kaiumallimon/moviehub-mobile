@@ -168,25 +168,6 @@ class _SearchPageState extends State<SearchPage> {
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 120, 20, 0),
           sliver: SliverList.list(children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .06),
-                  borderRadius: BorderRadius.circular(999),
-                  border:
-                      Border.all(color: Colors.white.withValues(alpha: .10)),
-                ),
-                child: Text(
-                  _loading ? 'Searching...' : '${_results.length} Results',
-                  style: const TextStyle(
-                      color: AppColors.textSecondary, fontSize: 11),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
             TextField(
               controller: _controller,
               onChanged: _setQuery,

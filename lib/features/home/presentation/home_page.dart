@@ -56,7 +56,7 @@ class _HomePageState extends State<HomePage> {
             const Padding(padding: EdgeInsets.fromLTRB(20, 20, 20, 12),
                 child: Text('Trending Now', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
             SizedBox(
-              height: 248,
+              height: 262,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 20),

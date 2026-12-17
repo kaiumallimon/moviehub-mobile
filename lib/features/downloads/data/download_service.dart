@@ -19,6 +19,8 @@ class DownloadRecord {
     this.progress = 0,
     this.fileSize = 0,
     this.createdAt = 0,
+    this.speedMBps = 0,
+    this.etaSeconds = 0,
   });
   final String taskId;
   final int postId;
@@ -31,6 +33,8 @@ class DownloadRecord {
   final double progress;
   final int fileSize;
   final int createdAt;
+  final double speedMBps;
+  final int etaSeconds;
 
   bool get isComplete => status == 'complete';
   bool get isActive =>
@@ -42,20 +46,27 @@ class DownloadRecord {
   int get downloadedBytes =>
       isComplete ? fileSize : (fileSize * progress).round();
 
-  DownloadRecord copyWith({String? status, double? progress, int? fileSize}) =>
-      DownloadRecord(
-        taskId: taskId,
-        postId: postId,
-        title: title,
-        url: url,
-        filename: filename,
-        poster: poster,
-        episodeTitle: episodeTitle,
-        status: status ?? this.status,
-        progress: progress ?? this.progress,
-        fileSize: fileSize ?? this.fileSize,
-        createdAt: createdAt,
-      );
+  DownloadRecord copyWith({
+    String? status,
+    double? progress,
+    int? fileSize,
+    double? speedMBps,
+    int? etaSeconds,
+  }) => DownloadRecord(
+    taskId: taskId,
+    postId: postId,
+    title: title,
+    url: url,
+    filename: filename,
+    poster: poster,
+    episodeTitle: episodeTitle,
+    status: status ?? this.status,
+    progress: progress ?? this.progress,
+    fileSize: fileSize ?? this.fileSize,
+    createdAt: createdAt,
+    speedMBps: speedMBps ?? this.speedMBps,
+    etaSeconds: etaSeconds ?? this.etaSeconds,
+  );
 
   Map<String, dynamic> toJson() => {
     'taskId': taskId,
@@ -179,6 +190,8 @@ class DownloadService {
       record = record.copyWith(
         status: update.status.name,
         progress: update.status == TaskStatus.complete ? 1 : record.progress,
+        speedMBps: 0,
+        etaSeconds: 0,
       );
       _save(record);
       if (update.status == TaskStatus.failed &&
@@ -217,6 +230,10 @@ class DownloadService {
         fileSize: update.expectedFileSize > 0
             ? update.expectedFileSize
             : record.fileSize,
+        speedMBps: update.hasNetworkSpeed ? update.networkSpeed : 0,
+        etaSeconds: update.hasTimeRemaining
+            ? update.timeRemaining.inSeconds
+            : 0,
       );
       // Update UI in memory; persist less often to avoid Hive churn.
       final list = List.of(records.value)..[index] = next;

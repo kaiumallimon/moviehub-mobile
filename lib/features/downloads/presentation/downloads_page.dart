@@ -36,6 +36,18 @@ class _DownloadsPageState extends State<DownloadsPage> {
     return '${value.toStringAsFixed(value >= 100 ? 0 : 1)} ${units[unit]}';
   }
 
+  String _speed(double mbps) => mbps >= 1
+      ? '${mbps.toStringAsFixed(1)} MB/s'
+      : '${(mbps * 1024).round()} KB/s';
+
+  String _eta(int seconds) {
+    if (seconds < 60) return '${seconds}s';
+    if (seconds < 3600) return '${(seconds / 60).ceil()} min';
+    final h = seconds ~/ 3600;
+    final m = ((seconds % 3600) / 60).ceil();
+    return m == 0 ? '${h}h' : '${h}h ${m}m';
+  }
+
   String _statusText(DownloadRecord r) {
     switch (r.status) {
       case 'complete':
@@ -43,7 +55,14 @@ class _DownloadsPageState extends State<DownloadsPage> {
             ? 'Downloaded'
             : 'Downloaded • ${_size(r.fileSize)}';
       case 'running':
-        return 'Downloading ${(r.progress * 100).round()}%';
+        final parts = <String>[
+          'Downloading ${(r.progress * 100).round()}%',
+          if (r.fileSize > 0)
+            '${_size(r.downloadedBytes)} of ${_size(r.fileSize)}',
+          if (r.speedMBps > 0) _speed(r.speedMBps),
+          if (r.etaSeconds > 0) '${_eta(r.etaSeconds)} left',
+        ];
+        return parts.join(' • ');
       case 'paused':
         return 'Paused at ${(r.progress * 100).round()}%';
       case 'failed':

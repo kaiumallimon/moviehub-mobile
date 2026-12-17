@@ -190,11 +190,6 @@ class _AppShellState extends State<AppShell> {
           appBar: GlassAppBar(
             actions: (navigationShell.currentIndex == 0 && !isNested)
                 ? [
-                    _AppBarAction(
-                      icon: FluentIcons.settings_24_regular,
-                      onTap: () => context.push('/settings'),
-                    ),
-                    const SizedBox(width: 10),
                     ValueListenableBuilder(
                       valueListenable: DownloadService.instance.records,
                       builder: (_, records, __) => _AppBarAction(
@@ -202,6 +197,11 @@ class _AppShellState extends State<AppShell> {
                         badge: records.length,
                         onTap: () => context.push('/downloads'),
                       ),
+                    ),
+                    const SizedBox(width: 10),
+                    _AppBarAction(
+                      icon: FluentIcons.settings_24_regular,
+                      onTap: () => context.push('/settings'),
                     ),
                   ]
                 : (navigationShell.currentIndex == 3 && !isNested)

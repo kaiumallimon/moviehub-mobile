@@ -91,17 +91,22 @@ class _HomePageState extends State<HomePage> {
                 ),
                 Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [AppColors.background.withValues(alpha: .55), Colors.transparent, Colors.transparent, AppColors.background],
-                    stops: const [0.0, 0.25, 0.45, 1.0],
+                    colors: [AppColors.background, AppColors.background.withValues(alpha: .65), Colors.transparent, Colors.transparent, AppColors.background.withValues(alpha: .75), AppColors.background],
+                    stops: const [0.0, 0.14, 0.32, 0.55, 0.82, 1.0],
                     begin: Alignment.topCenter, end: Alignment.bottomCenter)))),
                 Positioned(
-                  left: 0, right: 0, bottom: 0, height: 220,
+                  left: 0, right: 0, bottom: 0, height: 360,
                   child: DecoratedBox(decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [Colors.transparent, AppColors.background.withValues(alpha: .65), AppColors.background],
-                      stops: const [0.0, 0.55, 1.0],
+                      colors: [Colors.transparent, AppColors.background.withValues(alpha: .55), AppColors.background.withValues(alpha: .92), AppColors.background],
+                      stops: const [0.0, 0.42, 0.78, 1.0],
                       begin: Alignment.topCenter, end: Alignment.bottomCenter))),
                 ),
+                Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [AppColors.background.withValues(alpha: .55), Colors.transparent, Colors.transparent, AppColors.background.withValues(alpha: .55)],
+                    stops: const [0.0, 0.18, 0.82, 1.0],
+                    begin: Alignment.centerLeft, end: Alignment.centerRight)))),
                 Positioned(
                   left: 0, right: 0, bottom: 28,
                   child: Column(children: [

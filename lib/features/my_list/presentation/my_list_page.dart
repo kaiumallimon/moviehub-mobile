@@ -70,6 +70,13 @@ class _MyListPageState extends State<MyListPage> {
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<int>(
+      valueListenable: MyListStore.libraryVersion,
+      builder: (context, _, _) => _buildLibrary(context),
+    );
+  }
+
+  Widget _buildLibrary(BuildContext context) {
     final store = sl<MyListStore>();
     final posts = store.all();
     final empty = posts.isEmpty && _continue.isEmpty && !_loadingContinue;

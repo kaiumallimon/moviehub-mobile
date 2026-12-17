@@ -12,6 +12,7 @@ import '../../features/home/data/movie_post.dart';
 import '../../features/player/presentation/player_page.dart';
 import '../../features/downloads/presentation/downloads_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
+import '../../features/offline/presentation/offline_page.dart';
 
 GoRoute _detailsRoute() => GoRoute(
   path: 'details/:id',
@@ -24,6 +25,7 @@ final appRouter = GoRouter(
   initialLocation: '/splash',
   routes: [
     GoRoute(path: '/splash', builder: (_, _) => const SplashPage()),
+    GoRoute(path: '/offline', builder: (_, _) => const OfflinePage()),
     GoRoute(
       path: '/player',
       builder: (_, state) => PlayerPage(args: state.extra as PlayerArgs),

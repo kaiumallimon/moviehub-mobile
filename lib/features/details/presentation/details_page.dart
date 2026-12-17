@@ -1,17 +1,20 @@
+import 'dart:ui';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shimmer/shimmer.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/network/circle_ftp_service.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/app_loader.dart';
 import '../../home/data/movie_post.dart';
 import '../../home/presentation/widgets/movie_card.dart';
 import '../../my_list/data/my_list_store.dart';
 import '../data/post_details.dart';
 
+/// Movie / series details: backdrop with play button, overlapping poster,
+/// meta pills, expandable synopsis, numbered episodes, similar grid.
 class DetailsPage extends StatefulWidget {
   const DetailsPage({super.key, required this.id, this.initial});
   final int id;
@@ -23,6 +26,8 @@ class DetailsPage extends StatefulWidget {
 class _DetailsPageState extends State<DetailsPage> {
   PostDetails? _details;
   bool _loading = true;
+  bool _failed = false;
+  bool _expanded = false;
 
   @override
   void initState() {
@@ -31,150 +36,602 @@ class _DetailsPageState extends State<DetailsPage> {
   }
 
   Future<void> _load() async {
-    final data = await sl<CircleFtpService>().postDetails(widget.id);
-    if (!mounted) return;
     setState(() {
-      _loading = false;
-      if (data is Map) {
-        _details = PostDetails.fromJson(Map<String, dynamic>.from(data));
-      }
+      _loading = true;
+      _failed = false;
     });
+    try {
+      final data = await sl<CircleFtpService>().postDetails(widget.id);
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        if (data is Map) {
+          _details = PostDetails.fromJson(Map<String, dynamic>.from(data));
+        }
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _failed = true;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final post = _details?.post ?? widget.initial;
     if (post == null) {
-      return const Center(child: AppLoader());
+      return _loading ? const _DetailsShimmer() : _errorState();
     }
     final store = sl<MyListStore>();
     final inList = store.contains(post.idInt);
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 120),
-      children: [
-        SizedBox(
-          height: MediaQuery.sizeOf(context).height * .52,
-          child: Stack(fit: StackFit.expand, children: [
-            CachedNetworkImage(imageUrl: post.backdrop ?? post.poster ?? '', fit: BoxFit.cover),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                  colors: [Colors.transparent, AppColors.background],
-                  stops: [.45, 1.0],
+    final progress = store.progress(post.idInt);
+    final episodes = _details?.episodes ?? const <EpisodeItem>[];
+    final similar = _details?.similar ?? const <MoviePost>[];
+
+    return RefreshIndicator(
+      color: AppColors.brand,
+      backgroundColor: AppColors.surfaceElevated,
+      displacement: 110,
+      onRefresh: _load,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
+        ),
+        slivers: [
+          SliverToBoxAdapter(child: _hero(context, post)),
+          SliverToBoxAdapter(child: _header(post)),
+          SliverToBoxAdapter(
+            child: _actions(post, store, inList, progress),
+          ),
+          if (_loading && _details == null)
+            const SliverToBoxAdapter(child: _BodyShimmer())
+          else ...[
+            if (_failed && _details == null)
+              SliverToBoxAdapter(child: _errorState(compact: true)),
+            if (_details?.description?.isNotEmpty ?? false)
+              SliverToBoxAdapter(child: _synopsis(_details!.description!)),
+            if (_details?.categories.isNotEmpty ?? false)
+              SliverToBoxAdapter(child: _categories(_details!.categories)),
+          ],
+          if (episodes.isNotEmpty) ...[
+            SliverToBoxAdapter(
+              child: _sectionTitle(
+                episodes.length == 1 ? 'Watch' : 'Episodes',
+                trailing: episodes.length > 1 ? '${episodes.length}' : null,
+              ),
+            ),
+            SliverList.builder(
+              itemCount: episodes.length,
+              itemBuilder: (_, i) => _episodeRow(post, episodes[i], i),
+            ),
+          ],
+          if (similar.isNotEmpty) ...[
+            SliverToBoxAdapter(child: _sectionTitle('More Like This')),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              sliver: SliverGrid.builder(
+                gridDelegate:
+                    const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 8,
+                  childAspectRatio: 2 / 3,
+                ),
+                itemCount: similar.length,
+                itemBuilder: (_, i) => MovieCard(
+                  post: similar[i],
+                  width: double.infinity,
+                  onTap: () => context.push(
+                    '${GoRouterState.of(context).uri.path}/../details/${similar[i].idInt}',
+                    extra: similar[i],
+                  ),
                 ),
               ),
             ),
-            Positioned(
-              left: 20, right: 20, bottom: 8,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(post.title,
-                    style: GoogleFonts.bricolageGrotesque(
-                        fontSize: 34, fontWeight: FontWeight.w800, height: 1.05)),
-                const SizedBox(height: 8),
+          ],
+          const SliverToBoxAdapter(child: SizedBox(height: 120)),
+        ],
+      ),
+    );
+  }
+
+  Widget _hero(BuildContext context, MoviePost post) {
+    final height = MediaQuery.sizeOf(context).height * .44;
+    return SizedBox(
+      height: height,
+      child: Stack(fit: StackFit.expand, children: [
+        if (post.backdrop != null || post.poster != null)
+          CachedNetworkImage(
+            imageUrl: post.backdrop ?? post.poster!,
+            fit: BoxFit.cover,
+            placeholder: (_, __) =>
+                Container(color: AppColors.surfaceElevated),
+            errorWidget: (_, __, ___) =>
+                Container(color: AppColors.surfaceElevated),
+          )
+        else
+          Container(color: AppColors.surfaceElevated),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0x990A0B10),
+                Colors.transparent,
+                Colors.transparent,
+                AppColors.background,
+              ],
+              stops: [0.0, .28, .55, 1.0],
+            ),
+          ),
+        ),
+        Center(
+          child: ClipOval(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: Material(
+                color: AppColors.brand.withValues(alpha: .92),
+                shape: CircleBorder(
+                  side: BorderSide(
+                    color: Colors.white.withValues(alpha: .25),
+                  ),
+                ),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () {},
+                  child: const SizedBox(
+                    width: 72,
+                    height: 72,
+                    child: Icon(
+                      FluentIcons.play_24_filled,
+                      size: 30,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  Widget _header(MoviePost post) {
+    final meta = <Widget>[
+      if (post.rating?.isNotEmpty ?? false)
+        _pill(
+          icon: Icons.star_rounded,
+          label: post.rating!,
+          color: const Color(0xFF46D369),
+        ),
+      if (post.year?.isNotEmpty ?? false) _pill(label: post.year!),
+      if (post.quality?.isNotEmpty ?? false)
+        _pill(label: post.quality!, outlined: true),
+      if (post.watchTime?.isNotEmpty ?? false)
+        _pill(label: post.watchTime!),
+      if (post.type?.isNotEmpty ?? false) _pill(label: post.type!),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Transform.translate(
+          offset: const Offset(0, -44),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.border),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black54,
+                  blurRadius: 24,
+                  offset: Offset(0, 10),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: SizedBox(
+                width: 104,
+                child: AspectRatio(
+                  aspectRatio: 2 / 3,
+                  child: post.poster == null
+                      ? Container(
+                          color: AppColors.surfaceElevated,
+                          child: const Icon(
+                            Icons.movie,
+                            color: AppColors.textSecondary,
+                          ),
+                        )
+                      : CachedNetworkImage(
+                          imageUrl: post.poster!,
+                          fit: BoxFit.cover,
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  [post.year, post.type, post.quality, post.watchTime]
-                      .where((e) => e != null && e.toString().isNotEmpty)
-                      .join('  •  '),
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                  post.title,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.bricolageGrotesque(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w800,
+                    height: 1.08,
+                  ),
+                ),
+                if (meta.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Wrap(spacing: 6, runSpacing: 6, children: meta),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  Widget _pill({
+    required String label,
+    IconData? icon,
+    Color? color,
+    bool outlined = false,
+  }) {
+    final fg = color ?? AppColors.textSecondary;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: outlined ? Colors.transparent : AppColors.surfaceElevated,
+        borderRadius: BorderRadius.circular(6),
+        border: outlined ? Border.all(color: AppColors.border) : null,
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (icon != null) ...[
+          Icon(icon, size: 13, color: fg),
+          const SizedBox(width: 4),
+        ],
+        Text(
+          label,
+          style: TextStyle(
+            color: fg,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ]),
+    );
+  }
+
+  Widget _actions(
+    MoviePost post,
+    MyListStore store,
+    bool inList,
+    ({int seconds, int total})? progress,
+  ) {
+    final hasProgress = progress != null && progress.total > 0;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+      child: Column(children: [
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: () {},
+            icon: const Icon(FluentIcons.play_24_filled, size: 20),
+            label: Text(hasProgress ? 'Resume' : 'Play'),
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: Colors.black,
+              textStyle: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          ),
+        ),
+        if (hasProgress) ...[
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: (progress.seconds / progress.total).clamp(0.0, 1.0),
+              minHeight: 4,
+              backgroundColor: AppColors.surfaceElevated,
+              color: AppColors.brand,
+            ),
+          ),
+        ],
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: () async {
+              await store.toggle(post);
+              if (mounted) setState(() {});
+            },
+            icon: Icon(
+              inList
+                  ? FluentIcons.checkmark_24_filled
+                  : FluentIcons.add_24_filled,
+              size: 18,
+              color: inList ? AppColors.brand : Colors.white,
+            ),
+            label: Text(inList ? 'In My List' : 'My List'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.white,
+              side: const BorderSide(color: AppColors.border),
+              backgroundColor: AppColors.surface,
+              textStyle: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 13),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  Widget _synopsis(String text) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        AnimatedSize(
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: Text(
+            text,
+            maxLines: _expanded ? null : 3,
+            overflow: _expanded ? null : TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 14,
+              height: 1.55,
+            ),
+          ),
+        ),
+        if (text.length > 160)
+          GestureDetector(
+            onTap: () => setState(() => _expanded = !_expanded),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Text(
+                  _expanded ? 'Show less' : 'Read more',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Icon(
+                  _expanded
+                      ? Icons.keyboard_arrow_up
+                      : Icons.keyboard_arrow_down,
+                  size: 18,
+                  color: Colors.white,
                 ),
               ]),
             ),
-          ]),
+          ),
+      ]),
+    );
+  }
+
+  Widget _categories(List<String> categories) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      child: Text(
+        categories.join('  •  '),
+        style: const TextStyle(
+          color: AppColors.textSecondary,
+          fontSize: 13,
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-          child: Row(children: [
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: () {},
-                icon: const Icon(FluentIcons.play_24_filled, size: 18),
-                label: const Text('Play'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: () async {
-                  await store.toggle(post);
-                  if (mounted) setState(() {});
-                },
-                icon: Icon(inList
-                    ? FluentIcons.checkmark_24_filled
-                    : FluentIcons.add_24_filled, size: 18),
-                label: Text(inList ? 'In My List' : 'My List'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.surfaceElevated,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                ),
-              ),
-            ),
-          ]),
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String title, {String? trailing}) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 30, 20, 14),
+      child: Row(children: [
+        Container(
+          width: 3,
+          height: 20,
+          decoration: BoxDecoration(
+            color: AppColors.brand,
+            borderRadius: BorderRadius.circular(2),
+          ),
         ),
-        if (_details?.categories.isNotEmpty ?? false)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-            child: Wrap(spacing: 8, children: [
-              for (final c in _details!.categories)
-                Chip(label: Text(c), backgroundColor: AppColors.surfaceElevated),
-            ]),
+        const SizedBox(width: 10),
+        Text(
+          title,
+          style: GoogleFonts.bricolageGrotesque(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
           ),
-        if (_details?.description?.isNotEmpty ?? false)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-            child: Text(_details!.description!,
-                style: const TextStyle(color: AppColors.textSecondary, height: 1.5)),
-          ),
-        if (_loading)
-          const Padding(padding: EdgeInsets.all(32), child: AppLoader()),
-        if (_details?.episodes.isNotEmpty ?? false) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 28, 20, 12),
-            child: Text('Episodes',
-                style: GoogleFonts.bricolageGrotesque(
-                    fontSize: 20, fontWeight: FontWeight.w700)),
-          ),
-          for (final ep in _details!.episodes)
-            ListTile(
-              leading: const Icon(FluentIcons.play_circle_24_regular,
-                  color: AppColors.brand),
-              title: Text(ep.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-              onTap: () {},
+        ),
+        if (trailing != null) ...[
+          const SizedBox(width: 8),
+          Text(
+            trailing,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
             ),
+          ),
         ],
-        if (_details?.similar.isNotEmpty ?? false) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 28, 20, 12),
-            child: Text('More Like This',
-                style: GoogleFonts.bricolageGrotesque(
-                    fontSize: 20, fontWeight: FontWeight.w700)),
-          ),
+      ]),
+    );
+  }
+
+  Widget _episodeRow(MoviePost post, EpisodeItem episode, int index) {
+    return InkWell(
+      onTap: () {},
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+        child: Row(children: [
           SizedBox(
-            height: 165,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              itemCount: _details!.similar.length,
-              itemBuilder: (_, i) => Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: MovieCard(
-                  post: _details!.similar[i],
-                  onTap: () => context.push('${GoRouterState.of(context).uri.path}/../details/${_details!.similar[i].idInt}',
-                      extra: _details!.similar[i]),
-                ),
+            width: 28,
+            child: Text(
+              '${index + 1}',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.bricolageGrotesque(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textSecondary,
               ),
             ),
           ),
+          const SizedBox(width: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: SizedBox(
+              width: 112,
+              height: 63,
+              child: Stack(fit: StackFit.expand, children: [
+                if (post.backdrop != null || post.poster != null)
+                  CachedNetworkImage(
+                    imageUrl: post.backdrop ?? post.poster!,
+                    fit: BoxFit.cover,
+                  )
+                else
+                  Container(color: AppColors.surfaceElevated),
+                Container(color: Colors.black.withValues(alpha: .35)),
+                const Center(
+                  child: Icon(
+                    FluentIcons.play_circle_24_regular,
+                    color: Colors.white,
+                    size: 28,
+                  ),
+                ),
+              ]),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              episode.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                height: 1.3,
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _errorState({bool compact = false}) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(24, compact ? 28 : 140, 24, 24),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const Text(
+          'Could not load details',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 12),
+        FilledButton(
+          onPressed: _load,
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.brand,
+            foregroundColor: Colors.white,
+          ),
+          child: const Text('Retry'),
+        ),
+      ]),
+    );
+  }
+}
+
+class _DetailsShimmer extends StatelessWidget {
+  const _DetailsShimmer();
+  @override
+  Widget build(BuildContext context) {
+    return Shimmer.fromColors(
+      baseColor: AppColors.surface,
+      highlightColor: AppColors.surfaceElevated,
+      child: ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        children: [
+          Container(
+            height: MediaQuery.sizeOf(context).height * .44,
+            color: AppColors.surface,
+          ),
+          const SizedBox(height: 24),
+          for (final width in [220.0, 160.0, 280.0])
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  width: width,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                ),
+              ),
+            ),
         ],
-      ],
+      ),
+    );
+  }
+}
+
+class _BodyShimmer extends StatelessWidget {
+  const _BodyShimmer();
+  @override
+  Widget build(BuildContext context) {
+    return Shimmer.fromColors(
+      baseColor: AppColors.surface,
+      highlightColor: AppColors.surfaceElevated,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final width in [320.0, 280.0, 200.0])
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Container(
+                  width: width,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

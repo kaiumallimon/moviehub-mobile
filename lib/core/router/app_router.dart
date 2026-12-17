@@ -17,7 +17,6 @@ GoRoute _detailsRoute() => GoRoute(
         initial: state.extra is MoviePost ? state.extra as MoviePost : null,
       ),
     );
-Widget _placeholder(String label) => Scaffold(body: Center(child: Text(label)));
 final appRouter = GoRouter(
   initialLocation: '/splash',
   routes: [

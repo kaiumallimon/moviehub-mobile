@@ -49,6 +49,7 @@ class _PlayerPageState extends State<PlayerPage> {
   bool _buffering = true;
   Duration _position = Duration.zero;
   Duration _duration = Duration.zero;
+  Duration _buffered = Duration.zero;
   Tracks _tracks = const Tracks();
   Track _track = const Track();
   Timer? _hideTimer;
@@ -98,6 +99,16 @@ class _PlayerPageState extends State<PlayerPage> {
 
   void _createPlayer({required bool software}) {
     _player = Player();
+    // Preload ahead: keep ~3 minutes buffered so playback rides out
+    // network dips and short seeks land instantly.
+    final native = _player.platform;
+    if (native is NativePlayer) {
+      native.setProperty('cache', 'yes');
+      native.setProperty('cache-secs', '180');
+      native.setProperty('demuxer-max-bytes', '268435456');
+      native.setProperty('demuxer-max-back-bytes', '67108864');
+      native.setProperty('cache-pause-initial', 'no');
+    }
     _controller = VideoController(
       _player,
       configuration: VideoControllerConfiguration(
@@ -116,6 +127,9 @@ class _PlayerPageState extends State<PlayerPage> {
       }),
       _player.stream.duration.listen((v) {
         if (mounted) setState(() => _duration = v);
+      }),
+      _player.stream.buffer.listen((v) {
+        if (mounted) setState(() => _buffered = v);
       }),
       _player.stream.tracks.listen((v) {
         if (mounted) setState(() => _tracks = v);
@@ -454,10 +468,17 @@ class _PlayerPageState extends State<PlayerPage> {
                                   overlayRadius: 16),
                               activeTrackColor: AppColors.brand,
                               inactiveTrackColor:
-                                  Colors.white.withValues(alpha: .35),
+                                  Colors.white.withValues(alpha: .25),
+                              secondaryActiveTrackColor:
+                                  Colors.white.withValues(alpha: .55),
                               thumbColor: AppColors.brand,
                             ),
                             child: Slider(
+                              secondaryTrackValue: _duration.inMilliseconds == 0
+                                  ? 0
+                                  : (_buffered.inMilliseconds /
+                                          _duration.inMilliseconds)
+                                      .clamp(0.0, 1.0),
                               value: _duration.inMilliseconds == 0
                                   ? 0
                                   : (_position.inMilliseconds /

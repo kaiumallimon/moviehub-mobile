@@ -89,18 +89,7 @@ class _PlayerPageState extends State<PlayerPage> {
       _open(resume: true);
     });
     _saveTimer = Timer.periodic(const Duration(seconds: 5), (_) => _save());
-    ScreenBrightness.instance.application
-        .then((v) {
-          if (mounted) setState(() => _brightness = v);
-        })
-        .catchError((_) {});
     VolumeController.instance.showSystemUI = false;
-    VolumeController.instance
-        .getVolume()
-        .then((v) {
-          if (mounted) setState(() => _volume = v);
-        })
-        .catchError((_) {});
     _scheduleHide();
   }
 

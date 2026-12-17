@@ -311,7 +311,7 @@ class _PlayerPageState extends State<PlayerPage> {
                 ),
               ]),
             )
-          else if (_buffering && _playing)
+          else if (_buffering && (_playing || _duration == Duration.zero))
             const Center(child: AppLoader(radius: 20)),
           if (_gestureKind != null)
             Center(

@@ -1,17 +1,17 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/glass_app_bar.dart';
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
   final StatefulNavigationShell navigationShell;
   static const _items = [
-    (LucideIcons.house, 'Home'),
-    (LucideIcons.layoutGrid, 'Categories'),
-    (LucideIcons.search, 'Search'),
-    (LucideIcons.bookmark, 'My List'),
+    (FluentIcons.home_24_regular, FluentIcons.home_24_filled, 'Home'),
+    (FluentIcons.grid_24_regular, FluentIcons.grid_24_filled, 'Categories'),
+    (FluentIcons.search_24_regular, FluentIcons.search_24_filled, 'Search'),
+    (FluentIcons.bookmark_24_regular, FluentIcons.bookmark_24_filled, 'My List'),
   ];
   @override
   Widget build(BuildContext context) {
@@ -63,7 +63,7 @@ class AppShell extends StatelessWidget {
                       ),
                       Row(children: [
                         for (var i = 0; i < _items.length; i++)
-                          Expanded(child: _NavItem(icon: _items[i].$1, label: _items[i].$2, selected: i == active,
+                          Expanded(child: _NavItem(icon: _items[i].$1, selectedIcon: _items[i].$2, label: _items[i].$3, selected: i == active,
                               onTap: () => navigationShell.goBranch(i))),
                       ]),
                     ]);
@@ -78,8 +78,9 @@ class AppShell extends StatelessWidget {
   }
 }
 class _NavItem extends StatelessWidget {
-  const _NavItem({required this.icon, required this.label, required this.selected, required this.onTap});
+  const _NavItem({required this.icon, required this.selectedIcon, required this.label, required this.selected, required this.onTap});
   final IconData icon;
+  final IconData selectedIcon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -97,7 +98,7 @@ class _NavItem extends StatelessWidget {
               scale: selected ? 1.05 : 0.94,
               duration: const Duration(milliseconds: 240),
               curve: Curves.easeOutCubic,
-              child: Icon(icon, size: 21, color: fg),
+              child: Icon(selected ? selectedIcon : icon, size: 21, color: fg),
             ),
             const SizedBox(height: 3),
             AnimatedDefaultTextStyle(

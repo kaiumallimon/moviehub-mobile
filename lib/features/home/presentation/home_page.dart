@@ -20,6 +20,7 @@ class _HomePageState extends State<HomePage> {
   late Future<Map<String, List<MoviePost>>> _future;
   Timer? _heroTimer;
   int _heroIndex = 0;
+  String? _filter; // null = all, 'series', 'singleVideo', 'hot'
   @override
   void initState() {
     super.initState();
@@ -50,6 +51,39 @@ class _HomePageState extends State<HomePage> {
     if (parse(data['mostVisitedPosts']).isNotEmpty) sections['Most Visited'] = parse(data['mostVisitedPosts']);
     return sections;
   }
+  Widget _chip(String label, bool selected, VoidCallback onTap,
+      {IconData? trailing}) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: Material(
+        color: selected
+            ? Colors.white
+            : AppColors.surfaceElevated.withValues(alpha: .85),
+        borderRadius: BorderRadius.circular(999),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(999),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(label,
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: selected ? Colors.black : Colors.white)),
+              if (trailing != null) ...[
+                const SizedBox(width: 4),
+                Icon(trailing,
+                    size: 18,
+                    color: selected ? Colors.black : Colors.white),
+              ],
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<Map<String, List<MoviePost>>>(
@@ -61,7 +95,19 @@ class _HomePageState extends State<HomePage> {
         if (snap.hasError) {
           return Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('Could not load home feed.\n${snap.error}', textAlign: TextAlign.center)));
         }
-        final sections = snap.data ?? {};
+        final allSections = snap.data ?? {};
+        final sections = <String, List<MoviePost>>{};
+        for (final e in allSections.entries) {
+          if (_filter == 'hot' &&
+              e.key != 'Most Visited' &&
+              e.key != 'Latest') {
+            continue;
+          }
+          final posts = (_filter == 'series' || _filter == 'singleVideo')
+              ? e.value.where((m) => m.type == _filter).toList()
+              : e.value;
+          if (posts.isNotEmpty) sections[e.key] = posts;
+        }
         final posts = sections.values.isEmpty ? <MoviePost>[] : sections.values.first;
         if (posts.isEmpty) return const Center(child: Text('No titles yet'));
         final featured = posts.take(5).toList();
@@ -77,99 +123,196 @@ class _HomePageState extends State<HomePage> {
           child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            Stack(
-              children: [
-                SizedBox(
-                  height: MediaQuery.sizeOf(context).height * 0.66,
+            const SizedBox(height: 96),
+            // Netflix-style filter chips
+            SizedBox(
+              height: 40,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  _chip('Shows', _filter == 'series',
+                      () => setState(() => _filter =
+                          _filter == 'series' ? null : 'series')),
+                  _chip('Movies', _filter == 'singleVideo',
+                      () => setState(() => _filter =
+                          _filter == 'singleVideo' ? null : 'singleVideo')),
+                  _chip('New & Hot', _filter == 'hot',
+                      () => setState(
+                          () => _filter = _filter == 'hot' ? null : 'hot')),
+                  _chip('Categories', false,
+                      () => context.go('/categories'),
+                      trailing: Icons.keyboard_arrow_down),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            // Hero as an inset rounded card, Netflix-style
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: SizedBox(
+                  height: MediaQuery.sizeOf(context).height * 0.58,
                   width: double.infinity,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 800),
-                    child: hero.backdrop == null && hero.poster == null
-                        ? Container(key: ValueKey(hero.id), color: AppColors.surfaceElevated)
-                        : CachedNetworkImage(key: ValueKey(hero.id), imageUrl: hero.backdrop ?? hero.poster!, fit: BoxFit.cover),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 800),
+                        child: hero.backdrop == null && hero.poster == null
+                            ? Container(
+                                key: ValueKey(hero.id),
+                                color: AppColors.surfaceElevated)
+                            : CachedNetworkImage(
+                                key: ValueKey(hero.id),
+                                imageUrl: hero.backdrop ?? hero.poster!,
+                                fit: BoxFit.cover),
+                      ),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.transparent,
+                              Colors.transparent,
+                              Color(0xB30A0B10),
+                              AppColors.background,
+                            ],
+                            stops: [0.0, 0.45, 0.78, 1.0],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: 14,
+                        top: 14,
+                        child: Image.asset('assets/icon_lg.png',
+                            height: 30, width: 30, fit: BoxFit.contain),
+                      ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 18,
+                        child: Column(children: [
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 24),
+                            child: Text(hero.title,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.bricolageGrotesque(
+                                    fontSize: 34,
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.05,
+                                    color: AppColors.textPrimary,
+                                    shadows: [
+                                      Shadow(
+                                          color: Colors.black87,
+                                          blurRadius: 16)
+                                    ])),
+                          ),
+                          if (hero.year != null || hero.type != null) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                                [hero.year, hero.type]
+                                    .whereType<String>()
+                                    .join('  •  '),
+                                style: const TextStyle(
+                                    fontSize: 13,
+                                    color: AppColors.textSecondary)),
+                          ],
+                          const SizedBox(height: 14),
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 20),
+                            child: Column(children: [
+                              SizedBox(
+                                width: double.infinity,
+                                child: FilledButton.icon(
+                                  onPressed: () => context.push(
+                                      '/details/${hero.idInt}',
+                                      extra: hero),
+                                  style: FilledButton.styleFrom(
+                                      backgroundColor: AppColors.brand,
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 14),
+                                      shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(999))),
+                                  icon: const Icon(Icons.info_outline,
+                                      size: 24),
+                                  label: const Text('Info',
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700)),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              SizedBox(
+                                width: double.infinity,
+                                child: FilledButton.icon(
+                                  onPressed: () async {
+                                    await sl<MyListStore>().toggle(hero);
+                                    if (mounted) setState(() {});
+                                  },
+                                  style: FilledButton.styleFrom(
+                                      backgroundColor: Colors.transparent,
+                                      foregroundColor: Colors.white,
+                                      shadowColor: Colors.transparent,
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 10),
+                                      shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(999))),
+                                  icon: Icon(
+                                      sl<MyListStore>()
+                                              .contains(hero.idInt)
+                                          ? Icons.check
+                                          : Icons.add,
+                                      size: 24),
+                                  label: const Text('My List',
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700)),
+                                ),
+                              ),
+                            ]),
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                for (var i = 0; i < featured.length; i++)
+                                  AnimatedContainer(
+                                    duration:
+                                        const Duration(milliseconds: 300),
+                                    margin: const EdgeInsets.symmetric(
+                                        horizontal: 3),
+                                    width:
+                                        i == _heroIndex % featured.length
+                                            ? 18
+                                            : 6,
+                                    height: 6,
+                                    decoration: BoxDecoration(
+                                      color:
+                                          i == _heroIndex % featured.length
+                                              ? AppColors.brand
+                                              : Colors.white
+                                                  .withValues(alpha: .35),
+                                      borderRadius:
+                                          BorderRadius.circular(999),
+                                    ),
+                                  ),
+                              ]),
+                        ]),
+                      ),
+                    ],
                   ),
                 ),
-                Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [AppColors.background, AppColors.background.withValues(alpha: .65), Colors.transparent, Colors.transparent, AppColors.background.withValues(alpha: .75), AppColors.background],
-                    stops: const [0.0, 0.14, 0.32, 0.55, 0.82, 1.0],
-                    begin: Alignment.topCenter, end: Alignment.bottomCenter)))),
-                Positioned(
-                  left: 0, right: 0, bottom: 0, height: 360,
-                  child: DecoratedBox(decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Colors.transparent, AppColors.background.withValues(alpha: .55), AppColors.background.withValues(alpha: .92), AppColors.background],
-                      stops: const [0.0, 0.42, 0.78, 1.0],
-                      begin: Alignment.topCenter, end: Alignment.bottomCenter))),
-                ),
-                Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [AppColors.background.withValues(alpha: .55), Colors.transparent, Colors.transparent, AppColors.background.withValues(alpha: .55)],
-                    stops: const [0.0, 0.18, 0.82, 1.0],
-                    begin: Alignment.centerLeft, end: Alignment.centerRight)))),
-                Positioned(
-                  left: 0, right: 0, bottom: 28,
-                  child: Column(children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 32),
-                      child: Text(hero.title, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.bricolageGrotesque(fontSize: 40, fontWeight: FontWeight.w800, height: 1.05, color: AppColors.textPrimary,
-                              shadows: [Shadow(color: Colors.black87, blurRadius: 16)])),
-                    ),
-                    if (hero.year != null || hero.type != null) ...[
-                      const SizedBox(height: 10),
-                      Text([hero.year, hero.type].whereType<String>().join('  •  '),
-                          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                    ],
-                    const SizedBox(height: 18),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Column(children: [
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton.icon(
-                            onPressed: () => context.push('/details/${hero.idInt}', extra: hero),
-                            style: FilledButton.styleFrom(backgroundColor: AppColors.brand, foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 14),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999))),
-                            icon: const Icon(Icons.info_outline, size: 24),
-                            label: const Text('Info', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton.icon(
-                            onPressed: () async {
-                              await sl<MyListStore>().toggle(hero);
-                              if (mounted) setState(() {});
-                            },
-                            style: FilledButton.styleFrom(backgroundColor: Colors.transparent, foregroundColor: Colors.white, shadowColor: Colors.transparent,
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999))),
-                            icon: Icon(sl<MyListStore>().contains(hero.idInt) ? Icons.check : Icons.add, size: 24),
-                            label: const Text('My List', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                          ),
-                        ),
-                      ]),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      for (var i = 0; i < featured.length; i++)
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          width: i == _heroIndex % featured.length ? 18 : 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: i == _heroIndex % featured.length ? AppColors.brand : Colors.white.withValues(alpha: .35),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                        ),
-                    ]),
-                  ]),
-                ),
-              ],
+              ),
             ),
             for (final section in sections.entries) ...[
               Padding(padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),

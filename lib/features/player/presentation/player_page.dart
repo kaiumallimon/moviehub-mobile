@@ -600,7 +600,9 @@ class _PlayerPageState extends State<PlayerPage> {
                     // Bottom row: Episodes, Audio & Subtitles, Next episode
                     Padding(
                       padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
-                      child: Row(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
                           if (widget.args.episodes.length > 1)
@@ -626,6 +628,7 @@ class _PlayerPageState extends State<PlayerPage> {
                               () => _playEpisode(_index + 1),
                             ),
                         ],
+                        ),
                       ),
                     ),
                   ]),

@@ -330,7 +330,8 @@ class _DownloadsPageState extends State<DownloadsPage> {
                         IconButton(
                           onPressed: () => DownloadService.instance.resume(r),
                           icon: const Icon(
-                            FluentIcons.arrow_download_24_regular,
+                            FluentIcons.play_24_filled,
+                            color: AppColors.brand,
                           ),
                         ),
                       IconButton(

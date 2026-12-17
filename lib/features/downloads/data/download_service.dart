@@ -411,27 +411,41 @@ class DownloadService {
       (r) => r.taskId == record.taskId,
       orElse: () => record,
     );
+    if (!current.isActive) return;
     await _save(current.copyWith(status: 'paused'));
-    final task = await FileDownloader().taskForId(record.taskId);
-    if (task is DownloadTask) await FileDownloader().pause(task);
+    try {
+      final task = await FileDownloader().taskForId(record.taskId);
+      if (task is DownloadTask) await FileDownloader().pause(task);
+    } catch (_) {}
   }
 
   Future<void> resume(DownloadRecord record) async {
-    final task = await FileDownloader().taskForId(record.taskId);
-    if (task is DownloadTask) {
-      await FileDownloader().resume(task);
-    } else {
-      // Task gone (e.g. after failure): start again from scratch.
-      await _box?.delete(record.taskId);
-      _reload();
-      await start(
-        postId: record.postId,
-        title: record.title,
-        url: record.url,
-        poster: record.poster,
-        episodeTitle: record.episodeTitle,
-      );
+    final current = records.value.firstWhere(
+      (r) => r.taskId == record.taskId,
+      orElse: () => record,
+    );
+    // Only a paused task can resume; queued/running ones are already going.
+    if (current.isActive) return;
+    try {
+      final task = await FileDownloader().taskForId(record.taskId);
+      if (task is DownloadTask) {
+        await _save(current.copyWith(status: 'enqueued'));
+        await FileDownloader().resume(task);
+        return;
+      }
+    } catch (_) {
+      // Fall through to a fresh start below.
     }
+    // Task gone (e.g. after failure): start again from scratch.
+    await _box?.delete(record.taskId);
+    _reload();
+    await start(
+      postId: record.postId,
+      title: record.title,
+      url: record.url,
+      poster: record.poster,
+      episodeTitle: record.episodeTitle,
+    );
   }
 
   Future<void> cancel(DownloadRecord record) async {

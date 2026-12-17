@@ -37,8 +37,10 @@ class _AppShellState extends State<AppShell> {
                 ),
                 const SizedBox(width: 10),
                 _AppBarAction(
-                  icon: FluentIcons.bookmark_24_regular,
-                  onTap: () => navigationShell.goBranch(3),
+                  icon: FluentIcons.arrow_download_24_regular,
+                  onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Downloads coming soon')),
+                  ),
                 ),
               ]
             : const [],

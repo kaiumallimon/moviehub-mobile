@@ -5,10 +5,11 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 /// MediTouch iOS26-style app bar: 4-stop gradient fade, no blur.
 class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const GlassAppBar({super.key, this.title, this.onBack});
+  const GlassAppBar({super.key, this.title, this.onBack, this.actions = const []});
   /// Null shows the logo (home). Otherwise shows the page name.
   final String? title;
   final VoidCallback? onBack;
+  final List<Widget> actions;
   @override
   Size get preferredSize => const Size.fromHeight(78);
   @override
@@ -48,8 +49,13 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
                 const SizedBox(width: 12),
               ],
-              if (title == null)
-                Image.asset('assets/logo.png', height: 36, fit: BoxFit.contain)
+              if (title == null) ...[
+                Image.asset('assets/icon_lg.png', height: 34, width: 34, fit: BoxFit.contain),
+                const SizedBox(width: 10),
+                Text('Home', style: GoogleFonts.bricolageGrotesque(
+                    fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: -0.4,
+                    color: AppColors.textPrimary)),
+              ]
               else if (onBack != null)
                 Expanded(child: Text(title!, textAlign: TextAlign.center,
                     style: GoogleFonts.bricolageGrotesque(
@@ -59,7 +65,12 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
                 Text(title!, style: GoogleFonts.bricolageGrotesque(
                     fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: -0.4,
                     color: AppColors.textPrimary)),
-              if (onBack != null && title != null) const SizedBox(width: 50),
+              if (onBack != null && title != null && actions.isEmpty)
+                const SizedBox(width: 50),
+              if (actions.isNotEmpty) ...[
+                const Spacer(),
+                ...actions,
+              ],
             ]),
           ),
         ),

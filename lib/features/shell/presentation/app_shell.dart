@@ -29,6 +29,19 @@ class _AppShellState extends State<AppShell> {
       extendBodyBehindAppBar: true,
       extendBody: true,
       appBar: GlassAppBar(
+        actions: (navigationShell.currentIndex == 0 && !isNested)
+            ? [
+                _AppBarAction(
+                  icon: FluentIcons.search_24_regular,
+                  onTap: () => navigationShell.goBranch(2),
+                ),
+                const SizedBox(width: 10),
+                _AppBarAction(
+                  icon: FluentIcons.bookmark_24_regular,
+                  onTap: () => navigationShell.goBranch(3),
+                ),
+              ]
+            : const [],
         onBack: (isNested || (navigationShell.currentIndex != 0 && _returnBranch != null && _returnBranch != navigationShell.currentIndex))
             ? () {
                 if (isNested) {
@@ -182,6 +195,35 @@ class _NavItem extends StatelessWidget {
               child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _AppBarAction extends StatelessWidget {
+  const _AppBarAction({required this.icon, required this.onTap});
+  final IconData icon;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    return ClipOval(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Material(
+          color: AppColors.surface.withValues(alpha: .76),
+          shape: CircleBorder(
+            side: BorderSide(color: Colors.white.withValues(alpha: .14)),
+          ),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(
+              width: 38,
+              height: 38,
+              child: Icon(icon, size: 18, color: AppColors.textPrimary),
+            ),
+          ),
         ),
       ),
     );

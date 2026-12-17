@@ -80,7 +80,7 @@ class _HomePageState extends State<HomePage> {
             Stack(
               children: [
                 SizedBox(
-                  height: MediaQuery.sizeOf(context).height * 0.80,
+                  height: MediaQuery.sizeOf(context).height * 0.66,
                   width: double.infinity,
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 800),

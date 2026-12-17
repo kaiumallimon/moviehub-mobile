@@ -52,6 +52,8 @@ dependencies:
   fluentui_system_icons: ^1.1.273
   screen_brightness: ^2.1.12
   volume_controller: ^3.7.1
+  background_downloader: ^9.8.0
+  path_provider: ^2.1.6
 dev_dependencies:
   flutter_test:
     sdk: flutter

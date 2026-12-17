@@ -1,0 +1,300 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:background_downloader/background_downloader.dart';
+import 'package:flutter/foundation.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:path_provider/path_provider.dart';
+
+class DownloadRecord {
+  const DownloadRecord({
+    required this.taskId,
+    required this.postId,
+    required this.title,
+    required this.url,
+    required this.filename,
+    this.poster,
+    this.episodeTitle,
+    this.status = 'queued',
+    this.progress = 0,
+    this.fileSize = 0,
+    this.createdAt = 0,
+  });
+  final String taskId;
+  final int postId;
+  final String title;
+  final String url;
+  final String filename;
+  final String? poster;
+  final String? episodeTitle;
+  final String status;
+  final double progress;
+  final int fileSize;
+  final int createdAt;
+
+  bool get isComplete => status == 'complete';
+  bool get isActive =>
+      status == 'running' || status == 'enqueued' || status == 'waitingToRetry';
+  bool get isPaused => status == 'paused';
+
+  DownloadRecord copyWith({String? status, double? progress, int? fileSize}) =>
+      DownloadRecord(
+        taskId: taskId,
+        postId: postId,
+        title: title,
+        url: url,
+        filename: filename,
+        poster: poster,
+        episodeTitle: episodeTitle,
+        status: status ?? this.status,
+        progress: progress ?? this.progress,
+        fileSize: fileSize ?? this.fileSize,
+        createdAt: createdAt,
+      );
+
+  Map<String, dynamic> toJson() => {
+    'taskId': taskId,
+    'postId': postId,
+    'title': title,
+    'url': url,
+    'filename': filename,
+    'poster': poster,
+    'episodeTitle': episodeTitle,
+    'status': status,
+    'progress': progress,
+    'fileSize': fileSize,
+    'createdAt': createdAt,
+  };
+
+  factory DownloadRecord.fromJson(Map<dynamic, dynamic> j) => DownloadRecord(
+    taskId: j['taskId'] as String,
+    postId: (j['postId'] as num).toInt(),
+    title: j['title'] as String? ?? 'Download',
+    url: j['url'] as String? ?? '',
+    filename: j['filename'] as String? ?? '',
+    poster: j['poster'] as String?,
+    episodeTitle: j['episodeTitle'] as String?,
+    status: j['status'] as String? ?? 'queued',
+    progress: (j['progress'] as num?)?.toDouble() ?? 0,
+    fileSize: (j['fileSize'] as num?)?.toInt() ?? 0,
+    createdAt: (j['createdAt'] as num?)?.toInt() ?? 0,
+  );
+}
+
+/// Background downloads with local notifications. Every task belongs to the
+/// 'moviehub' group, so the notification panel shows one grouped progress
+/// notification per download plus a group summary when several run at once.
+class DownloadService {
+  DownloadService._();
+  static final DownloadService instance = DownloadService._();
+
+  static const _group = 'moviehub';
+  final ValueNotifier<List<DownloadRecord>> records =
+      ValueNotifier<List<DownloadRecord>>([]);
+  Box? _box;
+  bool _started = false;
+
+  Future<void> init() async {
+    if (_started) return;
+    _started = true;
+    _box = await Hive.openBox('downloads');
+    _reload();
+    final downloader = FileDownloader();
+    downloader.configureNotificationForGroup(
+      _group,
+      running: const TaskNotification(
+        'Downloading {displayName}',
+        '{progress}',
+      ),
+      complete: const TaskNotification(
+        'Download complete',
+        '{displayName} is ready to watch offline',
+      ),
+      error: const TaskNotification(
+        'Download failed',
+        '{displayName} could not be downloaded',
+      ),
+      paused: const TaskNotification('Download paused', '{displayName}'),
+      progressBar: true,
+      groupNotificationId: 'moviehub-downloads',
+    );
+    downloader.updates.listen(_onUpdate);
+    await downloader.start();
+    // Reconcile records with tasks that finished while the app was closed.
+    for (final record in List.of(records.value)) {
+      if (record.isComplete) continue;
+      final task = await downloader.taskForId(record.taskId);
+      if (task == null) {
+        final file = await fileFor(record);
+        if (await file.exists() && await file.length() > 0) {
+          await _save(
+            record.copyWith(
+              status: 'complete',
+              progress: 1,
+              fileSize: await file.length(),
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  void _reload() {
+    final box = _box;
+    if (box == null) return;
+    final list = <DownloadRecord>[];
+    for (final key in box.keys) {
+      final value = box.get(key);
+      if (value is Map) list.add(DownloadRecord.fromJson(value));
+    }
+    list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    records.value = list;
+  }
+
+  Future<void> _save(DownloadRecord record) async {
+    await _box?.put(record.taskId, record.toJson());
+    _reload();
+  }
+
+  void _onUpdate(TaskUpdate update) {
+    final index = records.value.indexWhere(
+      (r) => r.taskId == update.task.taskId,
+    );
+    if (index < 0) return;
+    var record = records.value[index];
+    if (update is TaskStatusUpdate) {
+      record = record.copyWith(
+        status: update.status.name,
+        progress: update.status == TaskStatus.complete ? 1 : record.progress,
+      );
+      _save(record);
+      if (update.status == TaskStatus.complete) {
+        fileFor(record).then((f) async {
+          if (await f.exists()) {
+            _save(record.copyWith(fileSize: await f.length()));
+          }
+        });
+      }
+    } else if (update is TaskProgressUpdate) {
+      final next = record.copyWith(
+        status: 'running',
+        progress: update.progress.clamp(0.0, 1.0),
+      );
+      // Update UI in memory; persist less often to avoid Hive churn.
+      final list = List.of(records.value)..[index] = next;
+      records.value = list;
+      if ((update.progress * 20).round() != (record.progress * 20).round()) {
+        _box?.put(next.taskId, next.toJson());
+      }
+    }
+  }
+
+  Future<Directory> _dir() async {
+    final docs = await getApplicationDocumentsDirectory();
+    final dir = Directory('${docs.path}/downloads');
+    if (!await dir.exists()) await dir.create(recursive: true);
+    return dir;
+  }
+
+  Future<File> fileFor(DownloadRecord record) async {
+    final dir = await _dir();
+    return File('${dir.path}/${record.filename}');
+  }
+
+  String _filenameFor(String title, String url, String taskId) {
+    final ext = Uri.tryParse(url)?.path.split('.').last.toLowerCase();
+    final safeExt = (ext != null && ext.length <= 5 && !ext.contains('/'))
+        ? ext
+        : 'mp4';
+    final safeTitle = title
+        .replaceAll(RegExp(r'[^A-Za-z0-9 _-]'), '')
+        .trim()
+        .replaceAll(RegExp(r'\s+'), '_');
+    return '${safeTitle.isEmpty ? 'moviehub' : safeTitle}_$taskId.$safeExt';
+  }
+
+  /// Starts (or returns the existing) download for [url].
+  Future<DownloadRecord> start({
+    required int postId,
+    required String title,
+    required String url,
+    String? poster,
+    String? episodeTitle,
+  }) async {
+    await init();
+    for (final r in records.value) {
+      if (r.url == url && r.status != 'failed' && r.status != 'canceled') {
+        return r;
+      }
+    }
+    // Notification permission (Android 13+); harmless if already granted.
+    await FileDownloader().permissions.request(PermissionType.notifications);
+    final taskId = DateTime.now().millisecondsSinceEpoch.toString();
+    final displayName = episodeTitle == null ? title : '$title — $episodeTitle';
+    final filename = _filenameFor(displayName, url, taskId);
+    final record = DownloadRecord(
+      taskId: taskId,
+      postId: postId,
+      title: title,
+      url: url,
+      filename: filename,
+      poster: poster,
+      episodeTitle: episodeTitle,
+      status: 'enqueued',
+      createdAt: DateTime.now().millisecondsSinceEpoch,
+    );
+    await _save(record);
+    final dir = await _dir();
+    final task = DownloadTask(
+      taskId: taskId,
+      url: url,
+      filename: filename,
+      directory: 'downloads',
+      baseDirectory: BaseDirectory.applicationDocuments,
+      group: _group,
+      displayName: displayName,
+      updates: Updates.statusAndProgress,
+      allowPause: true,
+      metaData: jsonEncode({'postId': postId, 'title': title}),
+    );
+    assert(dir.path.endsWith('downloads'));
+    await FileDownloader().enqueue(task);
+    return record;
+  }
+
+  Future<void> pause(DownloadRecord record) async {
+    final task = await FileDownloader().taskForId(record.taskId);
+    if (task is DownloadTask) await FileDownloader().pause(task);
+  }
+
+  Future<void> resume(DownloadRecord record) async {
+    final task = await FileDownloader().taskForId(record.taskId);
+    if (task is DownloadTask) {
+      await FileDownloader().resume(task);
+    } else {
+      // Task gone (e.g. after failure): start again from scratch.
+      await _box?.delete(record.taskId);
+      _reload();
+      await start(
+        postId: record.postId,
+        title: record.title,
+        url: record.url,
+        poster: record.poster,
+        episodeTitle: record.episodeTitle,
+      );
+    }
+  }
+
+  Future<void> cancel(DownloadRecord record) async {
+    await FileDownloader().cancelTaskWithId(record.taskId);
+    await _save(record.copyWith(status: 'canceled', progress: 0));
+  }
+
+  Future<void> delete(DownloadRecord record) async {
+    await FileDownloader().cancelTaskWithId(record.taskId);
+    final file = await fileFor(record);
+    if (await file.exists()) await file.delete();
+    await _box?.delete(record.taskId);
+    _reload();
+  }
+}

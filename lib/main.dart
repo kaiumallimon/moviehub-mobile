@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:media_kit/media_kit.dart';
+
 import 'core/di/injection.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/downloads/data/download_service.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // App interface is always portrait; only the player goes landscape.
-  await SystemChrome.setPreferredOrientations(
-      [DeviceOrientation.portraitUp]);
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   MediaKit.ensureInitialized();
   await configureDependencies();
+  await DownloadService.instance.init();
   runApp(const MovieHubApp());
 }
+
 class MovieHubApp extends StatelessWidget {
   const MovieHubApp({super.key});
   @override

@@ -16,6 +16,7 @@ import '../../my_list/data/my_list_store.dart';
 import '../../player/presentation/player_page.dart';
 import '../data/post_details.dart';
 import '../../../core/widgets/app_snack_bar.dart';
+import '../../downloads/data/download_service.dart';
 
 /// Movie / series details: backdrop with play button, overlapping poster,
 /// meta pills, expandable synopsis, numbered episodes, similar grid.
@@ -206,6 +207,23 @@ class _DetailsPageState extends State<DetailsPage> {
 
   bool _isSeries(MoviePost post) =>
       post.type == 'series' || (_details?.seasons.isNotEmpty ?? false);
+
+  Future<void> _download(MoviePost post, {int index = 0}) async {
+    if (_currentEpisodes.isEmpty ||
+        _currentEpisodes[index].link.trim().isEmpty) {
+      showAppSnackBar(context, 'This episode is not available yet');
+      return;
+    }
+    final episode = _currentEpisodes[index];
+    await DownloadService.instance.start(
+      postId: post.idInt,
+      title: post.title,
+      url: episode.link,
+      poster: post.poster ?? post.backdrop,
+      episodeTitle: _isSeries(post) ? episode.title : null,
+    );
+    if (mounted) showAppSnackBar(context, 'Download started');
+  }
 
   void _play(MoviePost post, {int index = 0}) {
     debugPrint(
@@ -490,6 +508,34 @@ class _DetailsPageState extends State<DetailsPage> {
             ],
           ],
           const SizedBox(height: 12),
+          if (!_isSeries(post)) ...[
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => _download(post),
+                icon: const Icon(
+                  FluentIcons.arrow_download_24_regular,
+                  size: 18,
+                  color: Colors.white,
+                ),
+                label: const Text('Download'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: BorderSide.none,
+                  backgroundColor: Colors.transparent,
+                  textStyle: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+          ],
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
@@ -873,7 +919,7 @@ class _DetailsPageState extends State<DetailsPage> {
             ),
             const SizedBox(width: 10),
             IconButton(
-              onPressed: () => showAppSnackBar(context, 'Downloads coming soon'),
+              onPressed: () => _download(post, index: index),
               icon: const Icon(
                 FluentIcons.arrow_download_24_regular,
                 size: 22,

@@ -8,7 +8,6 @@ import '../../../core/widgets/glass_app_bar.dart';
 import '../../../core/widgets/app_bar_title.dart';
 import '../../../core/di/injection.dart';
 import '../../my_list/data/my_list_store.dart';
-import '../../../core/widgets/app_snack_bar.dart';
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.navigationShell});
   final StatefulNavigationShell navigationShell;
@@ -182,7 +181,7 @@ class _AppShellState extends State<AppShell> {
             ? [
                 _AppBarAction(
                   icon: FluentIcons.arrow_download_24_regular,
-                  onTap: () => showAppSnackBar(context, 'Downloads coming soon'),
+                  onTap: () => context.push('/downloads'),
                 ),
               ]
             : (navigationShell.currentIndex == 3 && !isNested)

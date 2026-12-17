@@ -3,6 +3,7 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  connectivity_plus
   media_kit_libs_windows_video
   screen_brightness_windows
   volume_controller

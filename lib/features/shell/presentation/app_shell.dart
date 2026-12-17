@@ -19,7 +19,7 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       extendBodyBehindAppBar: true,
       extendBody: true,
-      appBar: const GlassAppBar(),
+      appBar: GlassAppBar(title: navigationShell.currentIndex == 0 ? null : _items[navigationShell.currentIndex].$3),
       body: navigationShell,
       bottomNavigationBar: Container(
         decoration: BoxDecoration(

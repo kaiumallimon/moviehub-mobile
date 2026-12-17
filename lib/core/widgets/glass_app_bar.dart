@@ -1,9 +1,11 @@
+import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 /// MediTouch iOS26-style app bar: 4-stop gradient fade, no blur.
 class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const GlassAppBar({super.key, this.title = 'MovieHub'});
-  final String title;
+  const GlassAppBar({super.key, this.title});
+  /// Null shows the logo (home). Otherwise shows the page name.
+  final String? title;
   @override
   Size get preferredSize => const Size.fromHeight(54);
   @override
@@ -23,7 +25,12 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
           child: SizedBox(
             height: 46,
             child: Row(children: [
-              Image.asset('assets/logo.png', height: 36, fit: BoxFit.contain),
+              if (title == null)
+                Image.asset('assets/logo.png', height: 36, fit: BoxFit.contain)
+              else
+                Text(title!, style: GoogleFonts.bricolageGrotesque(
+                    fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: -0.4,
+                    color: AppColors.textPrimary)),
             ]),
           ),
         ),

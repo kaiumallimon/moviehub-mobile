@@ -78,10 +78,13 @@ class _DownloadsPageState extends State<DownloadsPage> {
 
   Widget _storageGraph(List<DownloadRecord> records) {
     final complete = records.where((r) => r.isComplete).toList();
-    final total = complete.fold<int>(0, (sum, r) => sum + r.fileSize);
-    final movies = complete
+    final counted = records
+        .where((r) => r.status != 'failed' && r.status != 'canceled')
+        .toList();
+    final total = counted.fold<int>(0, (sum, r) => sum + r.downloadedBytes);
+    final movies = counted
         .where((r) => r.episodeTitle == null)
-        .fold<int>(0, (sum, r) => sum + r.fileSize);
+        .fold<int>(0, (sum, r) => sum + r.downloadedBytes);
     final episodes = total - movies;
     final active = records.where((r) => r.isActive || r.isPaused).length;
     const movieColor = AppColors.brand;

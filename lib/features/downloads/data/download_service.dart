@@ -37,6 +37,11 @@ class DownloadRecord {
       status == 'running' || status == 'enqueued' || status == 'waitingToRetry';
   bool get isPaused => status == 'paused';
 
+  /// Bytes actually on disk: full size when complete, the downloaded
+  /// fraction while running or paused.
+  int get downloadedBytes =>
+      isComplete ? fileSize : (fileSize * progress).round();
+
   DownloadRecord copyWith({String? status, double? progress, int? fileSize}) =>
       DownloadRecord(
         taskId: taskId,
@@ -186,6 +191,9 @@ class DownloadService {
       final next = record.copyWith(
         status: 'running',
         progress: update.progress.clamp(0.0, 1.0),
+        fileSize: update.expectedFileSize > 0
+            ? update.expectedFileSize
+            : record.fileSize,
       );
       // Update UI in memory; persist less often to avoid Hive churn.
       final list = List.of(records.value)..[index] = next;

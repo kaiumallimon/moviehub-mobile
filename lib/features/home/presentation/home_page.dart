@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/network/circle_ftp_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -74,7 +75,7 @@ class _HomePageState extends State<HomePage> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 32),
                       child: Text(hero.title, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, height: 1.05, color: AppColors.textPrimary,
+                          style: GoogleFonts.bricolageGrotesque(fontSize: 40, fontWeight: FontWeight.w800, height: 1.05, color: AppColors.textPrimary,
                               shadows: [Shadow(color: Colors.black87, blurRadius: 16)])),
                     ),
                     if (hero.year != null || hero.type != null) ...[

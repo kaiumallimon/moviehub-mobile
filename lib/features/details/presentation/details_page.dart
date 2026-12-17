@@ -15,6 +15,7 @@ import '../../home/presentation/widgets/movie_card.dart';
 import '../../my_list/data/my_list_store.dart';
 import '../../player/presentation/player_page.dart';
 import '../data/post_details.dart';
+import '../../../core/widgets/app_snack_bar.dart';
 
 /// Movie / series details: backdrop with play button, overlapping poster,
 /// meta pills, expandable synopsis, numbered episodes, similar grid.
@@ -211,10 +212,7 @@ class _DetailsPageState extends State<DetailsPage> {
         'DETAILS play index=$index episodes=${_currentEpisodes.length}');
     if (_currentEpisodes.isEmpty ||
         _currentEpisodes[index].link.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('This episode is not available yet')),
-      );
+      showAppSnackBar(context, 'This episode is not available yet');
       return;
     }
     context.push(
@@ -875,9 +873,7 @@ class _DetailsPageState extends State<DetailsPage> {
             ),
             const SizedBox(width: 10),
             IconButton(
-              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Downloads coming soon')),
-              ),
+              onPressed: () => showAppSnackBar(context, 'Downloads coming soon'),
               icon: const Icon(
                 FluentIcons.arrow_download_24_regular,
                 size: 22,

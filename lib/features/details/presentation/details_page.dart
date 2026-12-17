@@ -384,37 +384,6 @@ class _DetailsPageState extends State<DetailsPage> {
     );
   }
 
-  Widget _pill({
-    required String label,
-    IconData? icon,
-    Color? color,
-    bool outlined = false,
-  }) {
-    final fg = color ?? AppColors.textSecondary;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: outlined ? Colors.transparent : AppColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(6),
-        border: outlined ? Border.all(color: AppColors.border) : null,
-      ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[
-          Icon(icon, size: 13, color: fg),
-          const SizedBox(width: 4),
-        ],
-        Text(
-          label,
-          style: TextStyle(
-            color: fg,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ]),
-    );
-  }
-
   Widget _actions(
     MoviePost post,
     MyListStore store,

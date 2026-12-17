@@ -54,10 +54,6 @@ class _CategoriesPageState extends State<CategoriesPage> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
                     Text(cats[i].name, maxLines: 2, overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                    if (cats[i].type != null) ...[
-                      const SizedBox(height: 4),
-                      Text(cats[i].type!, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-                    ],
                   ]),
                 ),
               ),

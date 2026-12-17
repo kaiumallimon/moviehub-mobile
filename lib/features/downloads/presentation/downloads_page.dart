@@ -334,6 +334,36 @@ class _DownloadsPageState extends State<DownloadsPage> {
                         ),
                       IconButton(
                         onPressed: () async {
+                          final name = r.episodeTitle == null
+                              ? r.title
+                              : '${r.title} — ${r.episodeTitle}';
+                          final confirmed = await showDialog<bool>(
+                            context: context,
+                            builder: (dialogContext) => AlertDialog(
+                              backgroundColor: AppColors.surface,
+                              title: const Text('Delete download?'),
+                              content: Text(
+                                'Delete "$name"? You can download it '
+                                'again anytime.',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.pop(dialogContext, false),
+                                  child: const Text('Cancel'),
+                                ),
+                                FilledButton(
+                                  onPressed: () =>
+                                      Navigator.pop(dialogContext, true),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: AppColors.brand,
+                                  ),
+                                  child: const Text('Delete'),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (confirmed != true) return;
                           await DownloadService.instance.delete(r);
                           if (context.mounted) {
                             showAppSnackBar(context, 'Download deleted');

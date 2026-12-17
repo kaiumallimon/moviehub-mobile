@@ -128,6 +128,7 @@ class _PlayerPageState extends State<PlayerPage> {
         if (mounted) setState(() => _track = v);
       }),
       _player.stream.error.listen((e) {
+        debugPrint('PLAYER stream error: $e');
         if (!_softwareFallback) {
           _softwareFallback = true;
           final pos = _position;
@@ -155,7 +156,14 @@ class _PlayerPageState extends State<PlayerPage> {
     if (target <= const Duration(seconds: 5)) target = Duration.zero;
     // Pass the start position to mpv directly instead of seeking right
     // after open, which races the demuxer and can kill the process.
-    await _player.open(Media(_url, start: target));
+    debugPrint(
+        'PLAYER open resume=$resume saved=$saved target=$target url=$_url');
+    try {
+      await _player.open(Media(_url, start: target));
+      debugPrint('PLAYER open done');
+    } catch (e) {
+      debugPrint('PLAYER open error: $e');
+    }
   }
 
   void _save() {

@@ -255,11 +255,9 @@ class _DetailsPageState extends State<DetailsPage> {
       if (post.rating?.isNotEmpty ?? false) '★ ${post.rating}',
     ].whereType<String>().where((e) => e.isNotEmpty).join('  •  ');
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Transform.translate(
-          offset: const Offset(0, -44),
-          child: Container(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               boxShadow: const [
@@ -291,12 +289,11 @@ class _DetailsPageState extends State<DetailsPage> {
                 ),
               ),
             ),
-          ),
         ),
         const SizedBox(width: 16),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.only(top: 2),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

@@ -32,11 +32,6 @@ class _AppShellState extends State<AppShell> {
         actions: (navigationShell.currentIndex == 0 && !isNested)
             ? [
                 _AppBarAction(
-                  icon: FluentIcons.search_24_regular,
-                  onTap: () => navigationShell.goBranch(2),
-                ),
-                const SizedBox(width: 10),
-                _AppBarAction(
                   icon: FluentIcons.arrow_download_24_regular,
                   onTap: () => ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Downloads coming soon')),

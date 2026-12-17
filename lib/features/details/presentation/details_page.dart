@@ -243,37 +243,17 @@ class _DetailsPageState extends State<DetailsPage> {
   }
 
   Widget _header(MoviePost post) {
-    final meta = <Widget>[
-      if (post.rating?.isNotEmpty ?? false)
-        _pill(
-          icon: Icons.star_rounded,
-          label: post.rating!,
-          color: const Color(0xFF46D369),
-        ),
-      if (post.year?.isNotEmpty ?? false) _pill(label: post.year!),
-      if (post.quality?.isNotEmpty ?? false)
-        _pill(label: post.quality!, outlined: true),
-      if (post.watchTime?.isNotEmpty ?? false)
-        _pill(label: post.watchTime!),
-      if (post.type?.isNotEmpty ?? false)
-                                _pill(
-                                    label: post.type == 'singleVideo'
-                                        ? 'Movie'
-                                        : post.type == 'series'
-                                            ? 'Series'
-                                            : post.type!),
-      if (post.viewCount != null && post.viewCount! > 0)
-        _pill(
-          icon: Icons.visibility_outlined,
-          label: '${_compact(post.viewCount!)} views',
-          color: const Color(0xFF22D3EE),
-        ),
-      _pill(
-        icon: Icons.circle,
-        label: 'Stream Ready',
-        color: const Color(0xFF34D399),
-      ),
-    ];
+    final typeLabel = post.type == 'singleVideo'
+        ? 'Movie'
+        : post.type == 'series'
+            ? 'Series'
+            : post.type;
+    final metaLine = [
+      post.year,
+      post.watchTime,
+      typeLabel,
+      if (post.rating?.isNotEmpty ?? false) '★ ${post.rating}',
+    ].whereType<String>().where((e) => e.isNotEmpty).join('  •  ');
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -281,8 +261,7 @@ class _DetailsPageState extends State<DetailsPage> {
           offset: const Offset(0, -44),
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.border),
+              borderRadius: BorderRadius.circular(12),
               boxShadow: const [
                 BoxShadow(
                   color: Colors.black54,
@@ -292,9 +271,9 @@ class _DetailsPageState extends State<DetailsPage> {
               ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
               child: SizedBox(
-                width: 104,
+                width: 96,
                 child: AspectRatio(
                   aspectRatio: 2 / 3,
                   child: post.poster == null
@@ -326,15 +305,77 @@ class _DetailsPageState extends State<DetailsPage> {
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.bricolageGrotesque(
-                    fontSize: 28,
+                    fontSize: 30,
                     fontWeight: FontWeight.w800,
-                    height: 1.08,
+                    height: 1.05,
                   ),
                 ),
-                if (meta.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Wrap(spacing: 6, runSpacing: 6, children: meta),
+                if (metaLine.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    metaLine,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                 ],
+                if (post.quality?.isNotEmpty ?? false) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: .08),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      post.quality!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 10),
+                Row(children: [
+                  if (post.viewCount != null && post.viewCount! > 0) ...[
+                    const Icon(Icons.visibility_outlined,
+                        size: 15, color: Color(0xFF22D3EE)),
+                    const SizedBox(width: 5),
+                    Text(
+                      '${_compact(post.viewCount!)} views',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF22D3EE),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                  ],
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF34D399),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  const Text(
+                    'Stream Ready',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF34D399),
+                    ),
+                  ),
+                ]),
               ],
             ),
           ),

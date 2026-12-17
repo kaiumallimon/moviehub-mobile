@@ -19,10 +19,12 @@ class _HomePageState extends State<HomePage> {
   Timer? _heroTimer;
   int _heroIndex = 0;
   String? _filter; // null = all, 'series', 'singleVideo', 'hot'
+  late Future<List<({MoviePost post, double fraction})>> _continueFuture;
   @override
   void initState() {
     super.initState();
     _future = _load();
+    _continueFuture = _loadContinue();
     _heroTimer = Timer.periodic(const Duration(seconds: 6), (_) {
       if (mounted) setState(() => _heroIndex++);
     });
@@ -49,6 +51,129 @@ class _HomePageState extends State<HomePage> {
     if (parse(data['mostVisitedPosts']).isNotEmpty) sections['Most Visited'] = parse(data['mostVisitedPosts']);
     return sections;
   }
+
+  Future<List<({MoviePost post, double fraction})>> _loadContinue() async {
+    final entries = sl<MyListStore>().continueWatching();
+    final out = <({MoviePost post, double fraction})>[];
+    for (final e in entries) {
+      try {
+        final data = await sl<CircleFtpService>().postDetails(e.id);
+        if (data is Map) {
+          out.add((
+            post: MoviePost.fromJson(Map<String, dynamic>.from(data)),
+            fraction: (e.seconds / e.total).clamp(0.0, 1.0),
+          ));
+        }
+      } catch (_) {
+        // Skip titles that no longer load.
+      }
+    }
+    return out;
+  }
+
+  Widget _continueRow() {
+    return FutureBuilder<List<({MoviePost post, double fraction})>>(
+      future: _continueFuture,
+      builder: (context, snap) {
+        final items = snap.data ?? [];
+        if (items.isEmpty) return const SizedBox.shrink();
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 24, 20, 12),
+            child: Text('Continue Watching',
+                style: TextStyle(
+                    fontFamily: 'BricolageGrotesque',
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700)),
+          ),
+          SizedBox(
+            height: 96,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              itemCount: items.length,
+              itemBuilder: (_, i) {
+                final item = items[i];
+                return Padding(
+                  padding:
+                      EdgeInsets.only(right: i == items.length - 1 ? 0 : 8),
+                  child: GestureDetector(
+                    onTap: () => context.push(
+                        '/details/${item.post.idInt}',
+                        extra: item.post),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: SizedBox(
+                        width: 170,
+                        height: 96,
+                        child: Stack(fit: StackFit.expand, children: [
+                          if (item.post.backdrop != null ||
+                              item.post.poster != null)
+                            CachedNetworkImage(
+                              imageUrl:
+                                  item.post.backdrop ?? item.post.poster!,
+                              fit: BoxFit.cover,
+                              placeholder: (_, __) => Container(
+                                  color: AppColors.surfaceElevated),
+                              errorWidget: (_, __, ___) => Container(
+                                  color: AppColors.surfaceElevated),
+                            )
+                          else
+                            Container(color: AppColors.surfaceElevated),
+                          const DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  Colors.transparent,
+                                  Color(0x990A0B10)
+                                ],
+                                stops: [0.5, 1.0],
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                              ),
+                            ),
+                          ),
+                          const Center(
+                            child: Icon(Icons.play_circle_outline,
+                                color: Colors.white, size: 40),
+                          ),
+                          Positioned(
+                            left: 8,
+                            right: 8,
+                            bottom: 12,
+                            child: Text(item.post.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700)),
+                          ),
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: LinearProgressIndicator(
+                              value: item.fraction,
+                              minHeight: 3,
+                              backgroundColor:
+                                  Colors.white.withValues(alpha: .3),
+                              valueColor: const AlwaysStoppedAnimation(
+                                  AppColors.brand),
+                            ),
+                          ),
+                        ]),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ]);
+      },
+    );
+  }
+
   Widget _rowCard(MoviePost post) {
     return GestureDetector(
       onTap: () => context.push('/details/${post.idInt}', extra: post),
@@ -169,7 +294,7 @@ class _HomePageState extends State<HomePage> {
           backgroundColor: AppColors.surfaceElevated,
           displacement: 90,
           onRefresh: () async {
-            setState(() { _future = _load(); _heroIndex = 0; });
+            setState(() { _future = _load(); _continueFuture = _loadContinue(); _heroIndex = 0; });
             await _future;
           },
           child: ListView(
@@ -369,6 +494,7 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ),
+            if (_filter == null) _continueRow(),
             for (final section in sections.entries) ...[
               Padding(
                   padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),

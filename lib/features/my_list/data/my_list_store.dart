@@ -39,7 +39,36 @@ class MyListStore {
       ];
 
   Future<void> saveProgress(int id, int seconds, int totalSeconds) =>
-      _box.put('progress_$id', {'seconds': seconds, 'total': totalSeconds});
+      _box.put('progress_$id', {
+        'seconds': seconds,
+        'total': totalSeconds,
+        'updatedAt': DateTime.now().millisecondsSinceEpoch,
+      });
+
+  /// In-progress titles, most recently watched first.
+  List<({int id, int seconds, int total})> continueWatching() {
+    final entries = <({int id, int seconds, int total, int updatedAt})>[];
+    for (final key in _box.keys) {
+      final k = key.toString();
+      if (!k.startsWith('progress_')) continue;
+      final raw = _box.get(key);
+      if (raw is! Map) continue;
+      final seconds = (raw['seconds'] as num?)?.toInt() ?? 0;
+      final total = (raw['total'] as num?)?.toInt() ?? 0;
+      if (seconds < 30 || total <= 0 || seconds >= total - 60) continue;
+      entries.add((
+        id: int.tryParse(k.substring(9)) ?? 0,
+        seconds: seconds,
+        total: total,
+        updatedAt: (raw['updatedAt'] as num?)?.toInt() ?? 0,
+      ));
+    }
+    entries.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    return [
+      for (final e in entries.take(10))
+        (id: e.id, seconds: e.seconds, total: e.total),
+    ];
+  }
 
   ({int seconds, int total})? progress(int id) {
     final raw = _box.get('progress_$id');

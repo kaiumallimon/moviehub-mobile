@@ -104,7 +104,9 @@ class _HomePageState extends State<HomePage> {
 
   Widget _chip(String label, bool selected, VoidCallback onTap,
       {IconData? trailing, BorderRadius radius = BorderRadius.zero}) {
-    return Material(
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: Material(
         color: selected
             ? Colors.white
             : AppColors.surfaceElevated.withValues(alpha: .85),
@@ -129,6 +131,7 @@ class _HomePageState extends State<HomePage> {
             ]),
           ),
         ),
+      ),
     );
   }
 

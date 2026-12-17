@@ -104,14 +104,19 @@ class _HomePageState extends State<HomePage> {
 
   Widget _chip(String label, bool selected, VoidCallback onTap,
       {IconData? trailing,
-      BorderRadius radius = const BorderRadius.all(Radius.circular(10))}) {
+      BorderRadius radius = const BorderRadius.all(Radius.circular(14))}) {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: Material(
         color: selected
             ? Colors.white
-            : AppColors.surfaceElevated.withValues(alpha: .85),
-        borderRadius: radius,
+            : Colors.white.withValues(alpha: .14),
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+              color: Colors.white.withValues(alpha: selected ? 0 : .22)),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           borderRadius: radius,
           onTap: onTap,
@@ -189,8 +194,8 @@ class _HomePageState extends State<HomePage> {
                       radius: const BorderRadius.only(
                           topLeft: Radius.circular(999),
                           bottomLeft: Radius.circular(999),
-                          topRight: Radius.circular(10),
-                          bottomRight: Radius.circular(10))),
+                          topRight: Radius.circular(14),
+                          bottomRight: Radius.circular(14))),
                   _chip('Movies', _filter == 'singleVideo',
                       () => setState(() => _filter =
                           _filter == 'singleVideo' ? null : 'singleVideo')),
@@ -203,8 +208,8 @@ class _HomePageState extends State<HomePage> {
                       radius: const BorderRadius.only(
                           topRight: Radius.circular(999),
                           bottomRight: Radius.circular(999),
-                          topLeft: Radius.circular(10),
-                          bottomLeft: Radius.circular(10))),
+                          topLeft: Radius.circular(14),
+                          bottomLeft: Radius.circular(14))),
                 ],
               ),
             ),

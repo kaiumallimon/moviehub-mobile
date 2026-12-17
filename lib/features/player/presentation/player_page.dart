@@ -62,7 +62,6 @@ class _PlayerPageState extends State<PlayerPage> {
   bool _zoomFill = false;
   String? _zoomLabel;
   Timer? _zoomTimer;
-  double _scaleStart = 1;
   final List<StreamSubscription<dynamic>> _subs = [];
 
   String get _url => widget.args.episodes.isNotEmpty
@@ -195,10 +194,6 @@ class _PlayerPageState extends State<PlayerPage> {
     });
   }
 
-  void _onScaleStart(ScaleStartDetails d) {
-    _scaleStart = 1;
-  }
-
   void _onScaleUpdate(ScaleUpdateDetails d) {
     final size = MediaQuery.sizeOf(context);
     if (d.pointerCount >= 2) {
@@ -274,7 +269,6 @@ class _PlayerPageState extends State<PlayerPage> {
           final w = MediaQuery.sizeOf(context).width;
           _seekBy(d.globalPosition.dx < w / 2 ? -10 : 10);
         },
-        onScaleStart: _onScaleStart,
         onScaleUpdate: _onScaleUpdate,
         child: Stack(fit: StackFit.expand, children: [
           Video(

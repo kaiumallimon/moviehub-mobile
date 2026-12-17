@@ -38,7 +38,9 @@ class _DetailsPageState extends State<DetailsPage> {
   @override
   void initState() {
     super.initState();
-    appBarTitle.value = widget.initial?.title;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) appBarTitle.value = widget.initial?.title;
+    });
     _load();
   }
 

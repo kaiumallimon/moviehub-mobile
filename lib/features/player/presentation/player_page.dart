@@ -63,6 +63,7 @@ class _PlayerPageState extends State<PlayerPage> {
   String? _zoomLabel;
   Timer? _zoomTimer;
   int _seekSplash = 0;
+  int _seekDir = 1;
   Timer? _seekTimer;
   final List<StreamSubscription<dynamic>> _subs = [];
   bool _disposed = false;
@@ -199,6 +200,7 @@ class _PlayerPageState extends State<PlayerPage> {
   Future<void> _seekBy(int seconds) async {
     // Netflix-style splash: rapid same-direction seeks stack up.
     setState(() {
+      _seekDir = seconds.sign;
       _seekSplash = (_seekSplash.sign == seconds.sign)
           ? _seekSplash + seconds
           : seconds;
@@ -391,44 +393,56 @@ class _PlayerPageState extends State<PlayerPage> {
             )
           else if (_buffering && (_playing || _duration == Duration.zero))
             const Center(child: AppLoader(radius: 20)),
-          if (_seekSplash != 0)
-            Positioned(
-              left: _seekSplash < 0 ? 0 : size.width / 2,
+          Positioned(
+              left: _seekDir < 0 ? 0 : size.width / 2,
               width: size.width / 2,
               top: 0,
               bottom: 0,
-              child: Container(
+              child: AnimatedOpacity(
+                opacity: _seekSplash != 0 ? 1 : 0,
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOut,
+                child: Container(
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: .10),
                   borderRadius: BorderRadius.horizontal(
-                    left: _seekSplash > 0
+                    left: _seekDir > 0
                         ? const Radius.circular(999)
                         : Radius.zero,
-                    right: _seekSplash < 0
+                    right: _seekDir < 0
                         ? const Radius.circular(999)
                         : Radius.zero,
                   ),
                 ),
                 child: Center(
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  child: TweenAnimationBuilder<double>(
+                    key: ValueKey(_seekSplash),
+                    tween: Tween(begin: .75, end: 1),
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOutCubic,
+                    builder: (_, scale, child) =>
+                        Transform.scale(scale: scale, child: child),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
                     Icon(
-                      _seekSplash > 0 ? Icons.forward_10 : Icons.replay_10,
+                      _seekDir > 0 ? Icons.forward_10 : Icons.replay_10,
                       color: Colors.white,
                       size: 54,
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '${_seekSplash > 0 ? '+' : ''}$_seekSplash seconds',
+                      '${_seekDir > 0 ? '+' : ''}$_seekSplash seconds',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ]),
+                    ]),
+                  ),
                 ),
               ),
-            ),
+                            ),
+              ),
           if (_zoomLabel != null)
             Positioned(
               top: 64,

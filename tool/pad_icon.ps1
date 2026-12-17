@@ -5,7 +5,7 @@ $bmp = New-Object System.Drawing.Bitmap($size, $size)
 $g = [System.Drawing.Graphics]::FromImage($bmp)
 $g.Clear([System.Drawing.Color]::FromArgb(255,10,11,16))
 $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-$inner = [int]($size * 0.68)
+$inner = [int]($size * 0.46)
 $off = [int](($size - $inner) / 2)
 $g.DrawImage($src, $off, $off, $inner, $inner)
 $bmp.Save("$PWD\assets\icon_foreground.png", [System.Drawing.Imaging.ImageFormat]::Png)

@@ -64,6 +64,7 @@ class _PlayerPageState extends State<PlayerPage> {
   Timer? _zoomTimer;
   int _seekSplash = 0;
   int _seekDir = 1;
+  bool _seeking = false;
   Timer? _seekTimer;
   final List<StreamSubscription<dynamic>> _subs = [];
   bool _disposed = false;
@@ -210,8 +211,26 @@ class _PlayerPageState extends State<PlayerPage> {
       if (mounted) setState(() => _seekSplash = 0);
     });
     final target = _position + Duration(seconds: seconds);
-    await _player.seek(target < Duration.zero ? Duration.zero : target);
+    await _seekTo(target);
     _scheduleHide();
+  }
+
+  Future<void> _seekTo(Duration target) async {
+    // Seeking before the stream is ready can crash the native player.
+    if (_disposed || _duration == Duration.zero || _seeking) return;
+    _seeking = true;
+    try {
+      final clamped = target < Duration.zero
+          ? Duration.zero
+          : (target > _duration - const Duration(seconds: 2)
+              ? _duration - const Duration(seconds: 2)
+              : target);
+      await _player.seek(clamped);
+    } catch (_) {
+      // Ignore seek failures; playback continues.
+    } finally {
+      _seeking = false;
+    }
   }
 
   Future<void> _playEpisode(int i) async {
@@ -556,7 +575,7 @@ class _PlayerPageState extends State<PlayerPage> {
                                             .round()));
                               },
                               onChangeEnd: (v) {
-                                _player.seek(Duration(
+                                _seekTo(Duration(
                                     milliseconds:
                                         (v * _duration.inMilliseconds)
                                             .round()));

@@ -52,7 +52,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                         Padding(
                           padding: const EdgeInsets.only(bottom: 12),
                           child: SizedBox(
-                            height: const [120.0, 84.0, 104.0, 76.0, 112.0, 92.0][i % 6],
+                            height: const [168.0, 118.0, 146.0, 106.0, 158.0, 130.0][i % 6],
                             width: double.infinity,
                             child: Material(
                               color: AppColors.surface,
@@ -68,7 +68,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                                     right: -6, bottom: -18,
                                     child: Text('${i + 1}'.padLeft(2, '0'),
                                         style: GoogleFonts.bricolageGrotesque(
-                                            fontSize: 76, fontWeight: FontWeight.w800, height: 1,
+                                            fontSize: 96, fontWeight: FontWeight.w800, height: 1,
                                             color: AppColors.textPrimary.withValues(alpha: .07))),
                                   ),
                                   Positioned(
@@ -81,7 +81,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                                     child: Align(
                                       alignment: Alignment.bottomLeft,
                                       child: Text(cats[i].name, maxLines: 2, overflow: TextOverflow.ellipsis,
-                                          style: GoogleFonts.bricolageGrotesque(fontSize: 19, fontWeight: FontWeight.w700, height: 1.1)),
+                                          style: GoogleFonts.bricolageGrotesque(fontSize: 22, fontWeight: FontWeight.w700, height: 1.1)),
                                     ),
                                   ),
                                 ]),

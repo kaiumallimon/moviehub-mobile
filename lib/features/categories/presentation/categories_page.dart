@@ -55,8 +55,8 @@ class _CategoriesPageState extends State<CategoriesPage> {
                             height: 168,
                             width: double.infinity,
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.end, children: [
-                              Text('Browse', style: GoogleFonts.bricolageGrotesque(fontSize: 40, fontWeight: FontWeight.w800, height: 1.0)),
-                              Text('Categories', style: GoogleFonts.bricolageGrotesque(fontSize: 40, fontWeight: FontWeight.w800, height: 1.0, color: AppColors.brand)),
+                              Text('Browse', style: GoogleFonts.bricolageGrotesque(fontSize: 32, fontWeight: FontWeight.w800, height: 1.0)),
+                              Text('Categories', style: GoogleFonts.bricolageGrotesque(fontSize: 32, fontWeight: FontWeight.w800, height: 1.0, color: AppColors.brand)),
                               const SizedBox(height: 8),
                               Text('${cats.length} collections to explore', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                             ]),

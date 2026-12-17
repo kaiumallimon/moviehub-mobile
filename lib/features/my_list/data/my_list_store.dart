@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import '../../../core/network/circle_ftp_service.dart';
 import '../../home/data/movie_post.dart';
 
 /// Local My List + watch progress, Hive-backed.
 class MyListStore {
+  static final libraryVersion = ValueNotifier<int>(0);
   static const _boxName = 'my_list';
   Box get _box => Hive.box(_boxName);
 
@@ -98,12 +100,14 @@ class MyListStore {
   }
 
   void clearProgress() {
+    libraryVersion.value++;
     for (final key in _box.keys.toList()) {
       if (key.toString().startsWith('progress_')) _box.delete(key);
     }
   }
 
   void clearWatchlist() {
+    libraryVersion.value++;
     for (final key in _box.keys.toList()) {
       if (key.toString().startsWith('post_')) _box.delete(key);
     }

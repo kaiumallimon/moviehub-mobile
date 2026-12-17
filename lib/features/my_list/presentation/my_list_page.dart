@@ -26,7 +26,20 @@ class _MyListPageState extends State<MyListPage> {
   @override
   void initState() {
     super.initState();
+    MyListStore.libraryVersion.addListener(_onLibraryChanged);
     _loadContinue();
+  }
+
+  void _onLibraryChanged() {
+    if (!mounted) return;
+    setState(() => _continue = const []);
+    _loadContinue();
+  }
+
+  @override
+  void dispose() {
+    MyListStore.libraryVersion.removeListener(_onLibraryChanged);
+    super.dispose();
   }
 
   Future<void> _loadContinue() async {
@@ -55,34 +68,6 @@ class _MyListPageState extends State<MyListPage> {
     }
   }
 
-  Future<void> _confirmClear(String title, VoidCallback action) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: Text(title),
-        content: const Text('This cannot be undone.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style:
-                FilledButton.styleFrom(backgroundColor: AppColors.brand),
-            child: const Text('Clear'),
-          ),
-        ],
-      ),
-    );
-    if (ok == true) {
-      action();
-      setState(() {});
-      _loadContinue();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final store = sl<MyListStore>();
@@ -105,53 +90,6 @@ class _MyListPageState extends State<MyListPage> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 120, 20, 0),
             sliver: SliverList.list(children: [
-              Row(children: [
-                const Expanded(
-                  child: Text(
-                    'Personal Streaming Library',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                ),
-                PopupMenuButton<String>(
-                  color: AppColors.surfaceElevated,
-                  icon: const Icon(FluentIcons.more_vertical_24_regular,
-                      color: AppColors.textSecondary),
-                  onSelected: (v) {
-                    switch (v) {
-                      case 'history':
-                        _confirmClear('Clear Continue Watching?',
-                            store.clearProgress);
-                      case 'watchlist':
-                        _confirmClear(
-                            'Clear Saved Watchlist?', store.clearWatchlist);
-                      case 'all':
-                        _confirmClear('Wipe All Library Data?', () {
-                          store.clearProgress();
-                          store.clearWatchlist();
-                        });
-                    }
-                  },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(
-                      value: 'history',
-                      child: Text('Clear Continue Watching'),
-                    ),
-                    PopupMenuItem(
-                      value: 'watchlist',
-                      child: Text('Clear Saved Watchlist'),
-                    ),
-                    PopupMenuItem(
-                      value: 'all',
-                      child: Text('Wipe All Library Data'),
-                    ),
-                  ],
-                ),
-              ]),
-              const SizedBox(height: 16),
               if (empty) ...[
                 const SizedBox(height: 80),
                 const Icon(FluentIcons.bookmark_24_regular,

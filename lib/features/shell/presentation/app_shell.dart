@@ -6,6 +6,8 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/glass_app_bar.dart';
 import '../../../core/widgets/app_bar_title.dart';
+import '../../../core/di/injection.dart';
+import '../../my_list/data/my_list_store.dart';
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.navigationShell});
   final StatefulNavigationShell navigationShell;
@@ -22,6 +24,39 @@ class _AppShellState extends State<AppShell> {
     (FluentIcons.search_24_regular, FluentIcons.search_24_filled, 'Search'),
     (FluentIcons.bookmark_24_regular, FluentIcons.bookmark_24_filled, 'My List'),
   ];
+  Future<void> _clearLibrary(BuildContext context, String kind) async {
+    final store = sl<MyListStore>();
+    final title = switch (kind) {
+      'history' => 'Clear Continue Watching?',
+      'watchlist' => 'Clear Saved Watchlist?',
+      _ => 'Wipe All Library Data?',
+    };
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        title: Text(title),
+        content: const Text('This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style:
+                FilledButton.styleFrom(backgroundColor: AppColors.brand),
+            child: const Text('Clear'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    if (kind == 'history' || kind == 'all') store.clearProgress();
+    if (kind == 'watchlist' || kind == 'all') store.clearWatchlist();
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
@@ -68,7 +103,31 @@ class _AppShellState extends State<AppShell> {
                   ),
                 ),
               ]
-            : const [],
+            : (navigationShell.currentIndex == 3 && !isNested)
+                ? [
+                    PopupMenuButton<String>(
+                      color: AppColors.surfaceElevated,
+                      icon: const Icon(
+                          FluentIcons.more_vertical_24_regular,
+                          color: AppColors.textPrimary),
+                      onSelected: (v) => _clearLibrary(context, v),
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(
+                          value: 'history',
+                          child: Text('Clear Continue Watching'),
+                        ),
+                        PopupMenuItem(
+                          value: 'watchlist',
+                          child: Text('Clear Saved Watchlist'),
+                        ),
+                        PopupMenuItem(
+                          value: 'all',
+                          child: Text('Wipe All Library Data'),
+                        ),
+                      ],
+                    ),
+                  ]
+                : const [],
         onBack: (isNested || (navigationShell.currentIndex != 0 && _returnBranch != null && _returnBranch != navigationShell.currentIndex))
             ? () {
                 if (isNested) {

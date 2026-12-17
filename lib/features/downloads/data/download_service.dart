@@ -232,6 +232,31 @@ class DownloadService {
     return '${safeTitle.isEmpty ? 'moviehub' : safeTitle}_$taskId.$safeExt';
   }
 
+  /// Probes whether the server supports Range requests, returning the
+  /// total file size when it does. Null means: use a single connection.
+  Future<int?> _probeRangeSupport(String url) async {
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 10);
+    try {
+      final request = await client.getUrl(Uri.parse(url));
+      request.headers.set(HttpHeaders.rangeHeader, 'bytes=0-0');
+      final response = await request.close().timeout(
+        const Duration(seconds: 15),
+      );
+      final contentRange = response.headers.value(
+        HttpHeaders.contentRangeHeader,
+      );
+      await response.drain<void>();
+      if (response.statusCode != 206 || contentRange == null) return null;
+      final total = int.tryParse(contentRange.split('/').last.trim());
+      return (total != null && total > 0) ? total : null;
+    } catch (_) {
+      return null;
+    } finally {
+      client.close(force: true);
+    }
+  }
+
   /// Starts (or returns the existing) download for [url].
   Future<DownloadRecord> start({
     required int postId,
@@ -262,23 +287,50 @@ class DownloadService {
       status: 'enqueued',
       createdAt: DateTime.now().millisecondsSinceEpoch,
     );
-    await _save(record);
+    final totalSize = await _probeRangeSupport(url);
+    final sized = totalSize == null
+        ? record
+        : record.copyWith(fileSize: totalSize);
+    await _save(sized);
     final dir = await _dir();
-    final task = DownloadTask(
-      taskId: taskId,
-      url: url,
-      filename: filename,
-      directory: 'downloads',
-      baseDirectory: BaseDirectory.applicationDocuments,
-      group: _group,
-      displayName: displayName,
-      updates: Updates.statusAndProgress,
-      allowPause: true,
-      metaData: jsonEncode({'postId': postId, 'title': title}),
-    );
+    // Multi-connection: 4 parallel chunks for large files when the
+    // server supports ranges; single connection otherwise.
+    final chunks = (totalSize != null && totalSize >= 64 * 1024 * 1024)
+        ? 4
+        : (totalSize != null && totalSize >= 16 * 1024 * 1024)
+        ? 2
+        : 1;
+    final task = chunks > 1
+        ? ParallelDownloadTask(
+            taskId: taskId,
+            url: url,
+            filename: filename,
+            directory: 'downloads',
+            baseDirectory: BaseDirectory.applicationDocuments,
+            group: _group,
+            displayName: displayName,
+            updates: Updates.statusAndProgress,
+            allowPause: true,
+            retries: 3,
+            chunks: chunks,
+            metaData: jsonEncode({'postId': postId, 'title': title}),
+          )
+        : DownloadTask(
+            taskId: taskId,
+            url: url,
+            filename: filename,
+            directory: 'downloads',
+            baseDirectory: BaseDirectory.applicationDocuments,
+            group: _group,
+            displayName: displayName,
+            updates: Updates.statusAndProgress,
+            allowPause: true,
+            retries: 3,
+            metaData: jsonEncode({'postId': postId, 'title': title}),
+          );
     assert(dir.path.endsWith('downloads'));
     await FileDownloader().enqueue(task);
-    return record;
+    return sized;
   }
 
   Future<void> pause(DownloadRecord record) async {

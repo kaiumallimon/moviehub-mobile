@@ -23,12 +23,11 @@ class _SplashPageState extends State<SplashPage> {
   Future<void> _enter() async {
     // Probe runs alongside the splash animation; the logo stays on
     // screen until we navigate, however long the check takes.
-    final results = await Future.wait([
-      ServerStatus.isCircleFtpReachable(),
-      Future<void>.delayed(const Duration(milliseconds: 2200)),
-    ]);
+    final probe = ServerStatus.isCircleFtpReachable();
+    await Future<void>.delayed(const Duration(milliseconds: 2200));
+    final reachable = await probe;
     if (!mounted) return;
-    context.go(results.first == true ? '/' : '/offline');
+    context.go(reachable ? '/' : '/offline');
   }
 
   @override

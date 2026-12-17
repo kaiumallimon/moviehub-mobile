@@ -50,10 +50,16 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
               ],
               if (title == null)
                 Image.asset('assets/logo.png', height: 36, fit: BoxFit.contain)
+              else if (onBack != null)
+                Expanded(child: Text(title!, textAlign: TextAlign.center,
+                    style: GoogleFonts.bricolageGrotesque(
+                        fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: -0.4,
+                        color: AppColors.textPrimary)))
               else
                 Text(title!, style: GoogleFonts.bricolageGrotesque(
                     fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: -0.4,
                     color: AppColors.textPrimary)),
+              if (onBack != null && title != null) const SizedBox(width: 50),
             ]),
           ),
         ),

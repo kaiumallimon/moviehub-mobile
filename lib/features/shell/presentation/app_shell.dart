@@ -40,7 +40,7 @@ class _AppShellState extends State<AppShell> {
                 }
               }
             : null,
-        title: navigationShell.currentIndex == 0 ? null : _items[navigationShell.currentIndex].$3),
+        title: navigationShell.currentIndex == 0 ? null : (GoRouterState.of(context).uri.queryParameters['name'] ?? _items[navigationShell.currentIndex].$3)),
       body: navigationShell,
       bottomNavigationBar: Container(
         decoration: BoxDecoration(

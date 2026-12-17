@@ -41,16 +41,54 @@ class _HomePageState extends State<HomePage> {
           children: [
             Stack(
               children: [
-                AspectRatio(
-                  aspectRatio: 16 / 10,
+                SizedBox(
+                  height: MediaQuery.sizeOf(context).height * 0.72,
+                  width: double.infinity,
                   child: hero.backdrop == null && hero.poster == null
                       ? Container(color: AppColors.surfaceElevated)
                       : CachedNetworkImage(imageUrl: hero.backdrop ?? hero.poster!, fit: BoxFit.cover),
                 ),
                 Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: [Colors.transparent, AppColors.background], begin: Alignment.topCenter, end: Alignment.bottomCenter)))),
-                Positioned(left: 20, right: 20, bottom: 16, child: Text(hero.title,
-                    style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: AppColors.textPrimary))),
+                  gradient: LinearGradient(
+                    colors: [AppColors.background.withValues(alpha: .55), Colors.transparent, Colors.transparent, AppColors.background],
+                    stops: const [0.0, 0.25, 0.55, 1.0],
+                    begin: Alignment.topCenter, end: Alignment.bottomCenter)))),
+                Positioned(
+                  left: 0, right: 0, bottom: 28,
+                  child: Column(children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      child: Text(hero.title, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, height: 1.05, color: AppColors.textPrimary,
+                              shadows: [Shadow(color: Colors.black87, blurRadius: 16)])),
+                    ),
+                    if (hero.year != null || hero.type != null) ...[
+                      const SizedBox(height: 10),
+                      Text([hero.year, hero.type].whereType<String>().join('  •  '),
+                          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                    ],
+                    const SizedBox(height: 18),
+                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      FilledButton.icon(
+                        onPressed: () {},
+                        style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black,
+                            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6))),
+                        icon: const Icon(Icons.play_arrow, size: 26),
+                        label: const Text('Play', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      ),
+                      const SizedBox(width: 12),
+                      FilledButton.icon(
+                        onPressed: () {},
+                        style: FilledButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: .22), foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6))),
+                        icon: const Icon(Icons.add, size: 24),
+                        label: const Text('My List', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      ),
+                    ]),
+                  ]),
+                ),
               ],
             ),
             const Padding(padding: EdgeInsets.fromLTRB(20, 20, 20, 12),

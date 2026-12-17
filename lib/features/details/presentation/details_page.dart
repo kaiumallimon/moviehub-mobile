@@ -46,9 +46,10 @@ class _DetailsPageState extends State<DetailsPage> {
 
   @override
   void dispose() {
-    if (appBarTitle.value == widget.initial?.title) {
-      appBarTitle.value = null;
-    }
+    final title = widget.initial?.title;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (appBarTitle.value == title) appBarTitle.value = null;
+    });
     super.dispose();
   }
 

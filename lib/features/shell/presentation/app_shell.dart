@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import '../../../core/theme/app_colors.dart';
@@ -28,7 +29,33 @@ class _AppShellState extends State<AppShell> {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
     return ValueListenableBuilder<String?>(
       valueListenable: appBarTitle,
-      builder: (context, _, _) => Scaffold(
+      builder: (context, _, _) => PopScope(
+        canPop: isNested,
+        onPopInvokedWithResult: (didPop, _) async {
+          if (didPop) return;
+          final exit = await showDialog<bool>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              backgroundColor: AppColors.surface,
+              title: const Text('Close MovieHub?'),
+              content: const Text('Do you want to exit the app?'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.brand),
+                  child: const Text('Exit'),
+                ),
+              ],
+            ),
+          );
+          if (exit == true) await SystemNavigator.pop();
+        },
+        child: Scaffold(
       extendBodyBehindAppBar: true,
       extendBody: true,
       appBar: GlassAppBar(
@@ -166,6 +193,7 @@ class _AppShellState extends State<AppShell> {
           ),
         ]),
       ),
+        ),
       ),
     );
   }

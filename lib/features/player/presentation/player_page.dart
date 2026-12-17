@@ -237,24 +237,14 @@ class _PlayerPageState extends State<PlayerPage> {
         onChanged((value - d.delta.dy / (h * .6)).clamp(0.0, 1.0));
       },
       child: Container(
-        width: 44,
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        width: 28,
+        padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
           color: Colors.black.withValues(alpha: .45),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: Colors.white.withValues(alpha: .14)),
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(
-            isBrightness
-                ? Icons.brightness_6_outlined
-                : (value == 0
-                    ? Icons.volume_off_outlined
-                    : Icons.volume_up_outlined),
-            color: Colors.white,
-            size: 18,
-          ),
-          const SizedBox(height: 10),
           SizedBox(
             height: 120,
             width: 6,
@@ -286,12 +276,6 @@ class _PlayerPageState extends State<PlayerPage> {
               ),
             ]),
           ),
-          const SizedBox(height: 10),
-          Text('${(value * 100).round()}%',
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700)),
         ]),
       ),
     );

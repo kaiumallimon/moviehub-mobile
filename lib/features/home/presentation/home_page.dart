@@ -290,7 +290,16 @@ class _HomePageState extends State<HomePage> {
                               .any((e) => e != null && e.isNotEmpty)) ...[
                             const SizedBox(height: 8),
                             Text(
-                                [hero.year, hero.type, hero.quality, hero.watchTime]
+                                [
+                                  hero.year,
+                                  hero.type == 'singleVideo'
+                                      ? 'Movie'
+                                      : hero.type == 'series'
+                                          ? 'Series'
+                                          : hero.type,
+                                  hero.quality,
+                                  hero.watchTime
+                                ]
                                     .whereType<String>()
                                     .where((e) => e.isNotEmpty)
                                     .join('  •  '),
@@ -355,32 +364,6 @@ class _HomePageState extends State<HomePage> {
                               ),
                             ]),
                           ),
-                          const SizedBox(height: 10),
-                          Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                for (var i = 0; i < featured.length; i++)
-                                  AnimatedContainer(
-                                    duration:
-                                        const Duration(milliseconds: 300),
-                                    margin: const EdgeInsets.symmetric(
-                                        horizontal: 3),
-                                    width:
-                                        i == _heroIndex % featured.length
-                                            ? 18
-                                            : 6,
-                                    height: 6,
-                                    decoration: BoxDecoration(
-                                      color:
-                                          i == _heroIndex % featured.length
-                                              ? AppColors.brand
-                                              : Colors.white
-                                                  .withValues(alpha: .35),
-                                      borderRadius:
-                                          BorderRadius.circular(24),
-                                    ),
-                                  ),
-                              ]),
                         ]),
                       ),
                     ],

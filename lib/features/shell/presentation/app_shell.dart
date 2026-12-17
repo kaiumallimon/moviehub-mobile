@@ -11,6 +11,7 @@ import '../../../core/widgets/app_bar_title.dart';
 import '../../../core/di/injection.dart';
 import '../../my_list/data/my_list_store.dart';
 import '../../downloads/data/download_service.dart';
+import '../../../core/widgets/app_haptics.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.navigationShell});
@@ -395,6 +396,7 @@ class _AppShellState extends State<AppShell> {
                         child: InkWell(
                           customBorder: const CircleBorder(),
                           onTap: () {
+                            AppHaptics.light();
                             if (isNested) {
                               setState(
                                 () => _returnBranch =
@@ -447,7 +449,10 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = selected ? AppColors.brand : AppColors.textSecondary;
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        AppHaptics.light();
+        onTap();
+      },
       behavior: HitTestBehavior.opaque,
       child: SizedBox.expand(
         child: Padding(
@@ -510,7 +515,10 @@ class _AppBarAction extends StatelessWidget {
           ),
           child: InkWell(
             customBorder: const CircleBorder(),
-            onTap: onTap,
+            onTap: () {
+              AppHaptics.light();
+              onTap();
+            },
             child: SizedBox(
               width: 38,
               height: 38,

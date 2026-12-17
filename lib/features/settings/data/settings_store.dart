@@ -8,6 +8,7 @@ class SettingsStore {
   static final instance = SettingsStore._();
 
   final autoplayNextEpisode = ValueNotifier<bool>(true);
+  final hapticFeedback = ValueNotifier<bool>(true);
 
   Box? _box;
   bool _started = false;
@@ -17,10 +18,16 @@ class SettingsStore {
     _started = true;
     _box = await Hive.openBox('settings');
     autoplayNextEpisode.value = _box!.get('autoplayNextEpisode') != false;
+    hapticFeedback.value = _box!.get('hapticFeedback') != false;
   }
 
   Future<void> setAutoplayNextEpisode(bool value) async {
     autoplayNextEpisode.value = value;
     await _box?.put('autoplayNextEpisode', value);
+  }
+
+  Future<void> setHapticFeedback(bool value) async {
+    hapticFeedback.value = value;
+    await _box?.put('hapticFeedback', value);
   }
 }

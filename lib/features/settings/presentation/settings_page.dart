@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_snack_bar.dart';
 import '../../downloads/data/download_service.dart';
 import '../data/settings_store.dart';
+import '../../../core/widgets/app_haptics.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -125,7 +126,10 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
             value: value,
             activeThumbColor: AppColors.brand,
-            onChanged: onChanged,
+            onChanged: (v) {
+              AppHaptics.selection();
+              onChanged(v);
+            },
           ),
         ),
         if (divider)
@@ -201,6 +205,13 @@ class _SettingsPageState extends State<SettingsPage> {
               subtitle: 'Start the next episode automatically',
               listenable: settings.autoplayNextEpisode,
               onChanged: settings.setAutoplayNextEpisode,
+            ),
+            _toggle(
+              icon: FluentIcons.phone_vibrate_24_regular,
+              title: 'Haptic feedback',
+              subtitle: 'Vibrate on taps and actions',
+              listenable: settings.hapticFeedback,
+              onChanged: settings.setHapticFeedback,
               divider: false,
             ),
           ]),

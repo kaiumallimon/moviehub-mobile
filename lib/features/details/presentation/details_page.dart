@@ -17,6 +17,7 @@ import '../../my_list/data/my_list_store.dart';
 import '../../player/presentation/player_page.dart';
 import '../data/post_details.dart';
 import '../../../core/widgets/app_snack_bar.dart';
+import '../../../core/widgets/app_haptics.dart';
 import '../../downloads/data/download_service.dart';
 
 /// Movie / series details: backdrop with play button, overlapping poster,
@@ -227,6 +228,7 @@ class _DetailsPageState extends State<DetailsPage> {
       post.type == 'series' || (_details?.seasons.isNotEmpty ?? false);
 
   Future<void> _download(MoviePost post, {int index = 0}) async {
+    AppHaptics.medium();
     if (_currentEpisodes.isEmpty ||
         _currentEpisodes[index].link.trim().isEmpty) {
       showAppSnackBar(context, 'This episode is not available yet');
@@ -245,6 +247,7 @@ class _DetailsPageState extends State<DetailsPage> {
   }
 
   Future<void> _play(MoviePost post, {int index = 0}) async {
+    AppHaptics.medium();
     if (_currentEpisodes.isEmpty ||
         _currentEpisodes[index].link.trim().isEmpty) {
       showAppSnackBar(context, 'This episode is not available yet');

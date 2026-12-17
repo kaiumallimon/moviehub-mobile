@@ -1,4 +1,3 @@
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/di/injection.dart';
@@ -55,8 +54,8 @@ class _CategoriesPageState extends State<CategoriesPage> {
                             height: 118,
                             width: double.infinity,
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                              Text('Browse', style: GoogleFonts.bricolageGrotesque(fontSize: 32, fontWeight: FontWeight.w800, height: 1.0)),
-                              Text('Categories', style: GoogleFonts.bricolageGrotesque(fontSize: 32, fontWeight: FontWeight.w800, height: 1.0, color: AppColors.brand)),
+                              Text('Browse', style: TextStyle(fontFamily: 'BricolageGrotesque', fontSize: 32, fontWeight: FontWeight.w800, height: 1.0)),
+                              Text('Categories', style: TextStyle(fontFamily: 'BricolageGrotesque', fontSize: 32, fontWeight: FontWeight.w800, height: 1.0, color: AppColors.brand)),
                               const SizedBox(height: 8),
                               Text('${cats.length} collections to explore', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                             ]),
@@ -81,7 +80,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                                   Positioned(
                                     right: -6, bottom: -18,
                                     child: Text('${i + 1}'.padLeft(2, '0'),
-                                        style: GoogleFonts.bricolageGrotesque(
+                                        style: TextStyle(fontFamily: 'BricolageGrotesque', 
                                             fontSize: 96, fontWeight: FontWeight.w800, height: 1,
                                             color: AppColors.textPrimary.withValues(alpha: .07))),
                                   ),
@@ -95,7 +94,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                                     child: Align(
                                       alignment: Alignment.bottomLeft,
                                       child: Text(cats[i].name, maxLines: 2, overflow: TextOverflow.ellipsis,
-                                          style: GoogleFonts.bricolageGrotesque(fontSize: 22, fontWeight: FontWeight.w700, height: 1.1)),
+                                          style: TextStyle(fontFamily: 'BricolageGrotesque', fontSize: 22, fontWeight: FontWeight.w700, height: 1.1)),
                                     ),
                                   ),
                                 ]),

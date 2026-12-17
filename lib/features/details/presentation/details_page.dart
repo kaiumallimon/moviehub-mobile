@@ -3,7 +3,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/network/circle_ftp_service.dart';
@@ -334,7 +333,7 @@ class _DetailsPageState extends State<DetailsPage> {
                   post.title,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.bricolageGrotesque(
+                  style: TextStyle(fontFamily: 'BricolageGrotesque', 
                     fontSize: 30,
                     fontWeight: FontWeight.w800,
                     height: 1.05,
@@ -702,7 +701,7 @@ class _DetailsPageState extends State<DetailsPage> {
         const SizedBox(width: 10),
         Text(
           title,
-          style: GoogleFonts.bricolageGrotesque(
+          style: TextStyle(fontFamily: 'BricolageGrotesque', 
             fontSize: 20,
             fontWeight: FontWeight.w700,
           ),

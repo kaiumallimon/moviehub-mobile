@@ -1,6 +1,5 @@
 import 'dart:ui';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 /// MediTouch iOS26-style app bar: 4-stop gradient fade, no blur.
@@ -52,17 +51,17 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
               if (title == null) ...[
                 Image.asset('assets/icon_lg.png', height: 34, width: 34, fit: BoxFit.contain),
                 const SizedBox(width: 10),
-                Text('Home', style: GoogleFonts.bricolageGrotesque(
+                Text('Home', style: TextStyle(fontFamily: 'BricolageGrotesque', 
                     fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: -0.4,
                     color: AppColors.textPrimary)),
               ]
               else if (onBack != null)
                 Expanded(child: Text(title!, textAlign: TextAlign.center,
-                    style: GoogleFonts.bricolageGrotesque(
+                    style: TextStyle(fontFamily: 'BricolageGrotesque', 
                         fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: -0.4,
                         color: AppColors.textPrimary)))
               else
-                Text(title!, style: GoogleFonts.bricolageGrotesque(
+                Text(title!, style: TextStyle(fontFamily: 'BricolageGrotesque', 
                     fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: -0.4,
                     color: AppColors.textPrimary)),
               if (onBack != null && title != null && actions.isEmpty)

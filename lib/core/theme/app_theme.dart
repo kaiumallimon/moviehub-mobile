@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 abstract final class AppTheme {
   static ThemeData get dark {
-    final inter = GoogleFonts.inter().fontFamily;
-    final bricolage = GoogleFonts.bricolageGrotesque().fontFamily;
+    const inter = 'Inter';
+    const bricolage = 'BricolageGrotesque';
     return ThemeData(
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.background,

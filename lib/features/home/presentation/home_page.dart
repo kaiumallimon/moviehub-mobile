@@ -4,7 +4,6 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../my_list/data/my_list_store.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/network/circle_ftp_service.dart';
@@ -275,7 +274,7 @@ class _HomePageState extends State<HomePage> {
                                 textAlign: TextAlign.center,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.bricolageGrotesque(
+                                style: TextStyle(fontFamily: 'BricolageGrotesque', 
                                     fontSize: 34,
                                     fontWeight: FontWeight.w800,
                                     height: 1.05,
@@ -375,7 +374,7 @@ class _HomePageState extends State<HomePage> {
               Padding(
                   padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
                   child: Text(section.key,
-                      style: GoogleFonts.bricolageGrotesque(
+                      style: TextStyle(fontFamily: 'BricolageGrotesque', 
                           fontSize: 19, fontWeight: FontWeight.w700))),
               SizedBox(
                 height: 96,

@@ -60,6 +60,8 @@ class _PlayerPageState extends State<PlayerPage> {
   double _volume = .5;
   bool _zoomFill = false;
   String? _zoomLabel;
+  int _seekSplash = 0;
+  Timer? _seekTimer;
   Timer? _zoomTimer;
   final List<StreamSubscription<dynamic>> _subs = [];
 
@@ -169,6 +171,7 @@ class _PlayerPageState extends State<PlayerPage> {
   void _scheduleHide() {
     _hideTimer?.cancel();
     _zoomTimer?.cancel();
+    _seekTimer?.cancel();
     ScreenBrightness.instance.resetApplicationScreenBrightness();
     _hideTimer = Timer(const Duration(seconds: 3), () {
       if (mounted && _playing) setState(() => _controls = false);
@@ -181,6 +184,14 @@ class _PlayerPageState extends State<PlayerPage> {
   }
 
   Future<void> _seekBy(int seconds) async {
+    setState(() {
+      _seekSplash =
+          (_seekSplash.sign == seconds.sign) ? _seekSplash + seconds : seconds;
+    });
+    _seekTimer?.cancel();
+    _seekTimer = Timer(const Duration(milliseconds: 750), () {
+      if (mounted) setState(() => _seekSplash = 0);
+    });
     final target = _position + Duration(seconds: seconds);
     await _player.seek(target < Duration.zero ? Duration.zero : target);
     _scheduleHide();
@@ -353,7 +364,48 @@ class _PlayerPageState extends State<PlayerPage> {
             ),
             if (_buffering && _playing)
               const Center(child: AppLoader(radius: 20)),
-            if (_zoomLabel != null)
+            if (_seekSplash != 0)
+            Positioned(
+              left: _seekSplash < 0 ? 0 : null,
+              right: _seekSplash > 0 ? 0 : null,
+              top: 0,
+              bottom: 0,
+              width: MediaQuery.sizeOf(context).width / 2,
+              child: IgnorePointer(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .10),
+                    borderRadius: BorderRadius.horizontal(
+                      left: _seekSplash > 0
+                          ? const Radius.circular(999)
+                          : Radius.zero,
+                      right: _seekSplash < 0
+                          ? const Radius.circular(999)
+                          : Radius.zero,
+                    ),
+                  ),
+                  child: Center(
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(
+                        _seekSplash > 0 ? Icons.forward_10 : Icons.replay_10,
+                        color: Colors.white,
+                        size: 54,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${_seekSplash > 0 ? '+' : ''}$_seekSplash seconds',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+          if (_zoomLabel != null)
               Positioned(
                 top: 64,
                 left: 0,

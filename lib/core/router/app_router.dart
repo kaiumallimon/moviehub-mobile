@@ -8,6 +8,7 @@ import '../../features/search/presentation/search_page.dart';
 import '../../features/details/presentation/details_page.dart';
 import '../../features/my_list/presentation/my_list_page.dart';
 import '../../features/home/data/movie_post.dart';
+import '../../features/player/presentation/player_page.dart';
 
 GoRoute _detailsRoute() => GoRoute(
       path: 'details/:id',
@@ -20,6 +21,10 @@ final appRouter = GoRouter(
   initialLocation: '/splash',
   routes: [
     GoRoute(path: '/splash', builder: (_, _) => const SplashPage()),
+    GoRoute(
+      path: '/player',
+      builder: (_, state) => PlayerPage(args: state.extra as PlayerArgs),
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),
       branches: [

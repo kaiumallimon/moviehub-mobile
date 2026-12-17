@@ -1,0 +1,502 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import 'package:media_kit/media_kit.dart';
+import 'package:media_kit_video/media_kit_video.dart';
+
+import '../../../core/di/injection.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_loader.dart';
+import '../../details/data/post_details.dart';
+import '../../my_list/data/my_list_store.dart';
+
+class PlayerArgs {
+  const PlayerArgs({
+    required this.title,
+    required this.url,
+    required this.postId,
+    this.episodes = const [],
+    this.episodeIndex = 0,
+  });
+
+  final String title;
+  final String url;
+  final int postId;
+  final List<EpisodeItem> episodes;
+  final int episodeIndex;
+}
+
+/// Netflix-style player, always portrait (vertical) — never rotates.
+class PlayerPage extends StatefulWidget {
+  const PlayerPage({super.key, required this.args});
+
+  final PlayerArgs args;
+
+  @override
+  State<PlayerPage> createState() => _PlayerPageState();
+}
+
+class _PlayerPageState extends State<PlayerPage> {
+  late Player _player;
+  late VideoController _controller;
+  late int _index;
+  bool _controls = true;
+  bool _playing = false;
+  bool _buffering = true;
+  Duration _position = Duration.zero;
+  Duration _duration = Duration.zero;
+  Tracks _tracks = const Tracks();
+  Track _track = const Track();
+  Timer? _hideTimer;
+  Timer? _saveTimer;
+  bool _softwareFallback = false;
+  final List<StreamSubscription<dynamic>> _subs = [];
+
+  String get _url => widget.args.episodes.isNotEmpty
+      ? widget.args.episodes[_index].link
+      : widget.args.url;
+
+  String get _title => widget.args.episodes.length > 1
+      ? '${widget.args.title}  ·  E${_index + 1}'
+      : widget.args.title;
+
+  @override
+  void initState() {
+    super.initState();
+    _index = widget.args.episodeIndex;
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    _createPlayer(software: false);
+    _open(resume: true);
+    _saveTimer = Timer.periodic(const Duration(seconds: 5), (_) => _save());
+    _scheduleHide();
+  }
+
+  void _createPlayer({required bool software}) {
+    _player = Player();
+    _controller = VideoController(
+      _player,
+      configuration: VideoControllerConfiguration(
+        hwdec: software ? 'no' : 'auto',
+      ),
+    );
+    _subs.addAll([
+      _player.stream.playing.listen((v) {
+        if (mounted) setState(() => _playing = v);
+      }),
+      _player.stream.buffering.listen((v) {
+        if (mounted) setState(() => _buffering = v);
+      }),
+      _player.stream.position.listen((v) {
+        if (mounted) setState(() => _position = v);
+      }),
+      _player.stream.duration.listen((v) {
+        if (mounted) setState(() => _duration = v);
+      }),
+      _player.stream.tracks.listen((v) {
+        if (mounted) setState(() => _tracks = v);
+      }),
+      _player.stream.track.listen((v) {
+        if (mounted) setState(() => _track = v);
+      }),
+      _player.stream.error.listen((e) {
+        if (!_softwareFallback) {
+          _softwareFallback = true;
+          final pos = _position;
+          _player.dispose();
+          _createPlayer(software: true);
+          _open(resume: false, startAt: pos);
+        }
+      }),
+    ]);
+  }
+
+  Future<void> _open({required bool resume, Duration? startAt}) async {
+    await _player.open(Media(_url));
+    final target = startAt ??
+        (resume
+            ? Duration(
+                seconds: sl<MyListStore>().progress(widget.args.postId)?.seconds ?? 0)
+            : Duration.zero);
+    if (target > const Duration(seconds: 5)) {
+      await _player.stream.duration
+          .firstWhere((d) => d > Duration.zero)
+          .timeout(const Duration(seconds: 20), onTimeout: () => Duration.zero);
+      await _player.seek(target);
+    }
+  }
+
+  void _save() {
+    if (_duration.inSeconds > 0) {
+      sl<MyListStore>().saveProgress(
+          widget.args.postId, _position.inSeconds, _duration.inSeconds);
+    }
+  }
+
+  void _scheduleHide() {
+    _hideTimer?.cancel();
+    _hideTimer = Timer(const Duration(seconds: 3), () {
+      if (mounted && _playing) setState(() => _controls = false);
+    });
+  }
+
+  void _toggleControls() {
+    setState(() => _controls = !_controls);
+    if (_controls) _scheduleHide();
+  }
+
+  Future<void> _seekBy(int seconds) async {
+    final target = _position + Duration(seconds: seconds);
+    await _player.seek(target < Duration.zero ? Duration.zero : target);
+    _scheduleHide();
+  }
+
+  Future<void> _playEpisode(int i) async {
+    setState(() {
+      _index = i;
+      _position = Duration.zero;
+      _controls = true;
+    });
+    await _player.open(Media(_url));
+    _scheduleHide();
+  }
+
+  String _fmt(Duration d) {
+    final h = d.inHours;
+    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return h > 0 ? '$h:$m:$s' : '$m:$s';
+  }
+
+  @override
+  void dispose() {
+    _save();
+    _hideTimer?.cancel();
+    _saveTimer?.cancel();
+    for (final s in _subs) {
+      s.cancel();
+    }
+    _player.dispose();
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final remaining = _duration - _position;
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: GestureDetector(
+        onTap: _toggleControls,
+        onDoubleTapDown: (d) {
+          final w = MediaQuery.sizeOf(context).width;
+          _seekBy(d.globalPosition.dx < w / 2 ? -10 : 10);
+        },
+        child: Stack(fit: StackFit.expand, children: [
+          Center(
+            child: AspectRatio(
+              aspectRatio: 16 / 9,
+              child: Video(controller: _controller, controls: NoVideoControls),
+            ),
+          ),
+          if (_buffering) const Center(child: AppLoader(radius: 20)),
+          AnimatedOpacity(
+            opacity: _controls ? 1 : 0,
+            duration: const Duration(milliseconds: 250),
+            child: IgnorePointer(
+              ignoring: !_controls,
+              child: Container(
+                color: Colors.black.withValues(alpha: .35),
+                child: SafeArea(
+                  child: Column(children: [
+                    // Top bar: back, title, cast
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                      child: Row(children: [
+                        IconButton(
+                          onPressed: () => context.pop(),
+                          icon: const Icon(Icons.arrow_back,
+                              color: Colors.white, size: 28),
+                        ),
+                        Expanded(
+                          child: Text(
+                            _title,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () =>
+                              ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                                content: Text('Cast coming soon')),
+                          ),
+                          icon: const Icon(Icons.cast,
+                              color: Colors.white, size: 26),
+                        ),
+                      ]),
+                    ),
+                    const Spacer(),
+                    // Center: -10, play/pause, +10
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _skipButton(-10),
+                        IconButton(
+                          onPressed: () {
+                            _player.playOrPause();
+                            _scheduleHide();
+                          },
+                          icon: Icon(
+                            _playing ? Icons.pause : Icons.play_arrow,
+                            color: Colors.white,
+                            size: 72,
+                          ),
+                        ),
+                        _skipButton(10),
+                      ],
+                    ),
+                    const Spacer(),
+                    // Seek bar + remaining time
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                      child: Row(children: [
+                        Expanded(
+                          child: SliderTheme(
+                            data: SliderTheme.of(context).copyWith(
+                              trackHeight: 3,
+                              thumbShape: const RoundSliderThumbShape(
+                                  enabledThumbRadius: 9),
+                              overlayShape: const RoundSliderOverlayShape(
+                                  overlayRadius: 16),
+                              activeTrackColor: AppColors.brand,
+                              inactiveTrackColor:
+                                  Colors.white.withValues(alpha: .35),
+                              thumbColor: AppColors.brand,
+                            ),
+                            child: Slider(
+                              value: _duration.inMilliseconds == 0
+                                  ? 0
+                                  : (_position.inMilliseconds /
+                                          _duration.inMilliseconds)
+                                      .clamp(0.0, 1.0),
+                              onChanged: (v) {
+                                setState(() => _position = Duration(
+                                    milliseconds:
+                                        (v * _duration.inMilliseconds)
+                                            .round()));
+                              },
+                              onChangeEnd: (v) {
+                                _player.seek(Duration(
+                                    milliseconds:
+                                        (v * _duration.inMilliseconds)
+                                            .round()));
+                                _scheduleHide();
+                              },
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          _fmt(remaining < Duration.zero
+                              ? Duration.zero
+                              : remaining),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ]),
+                    ),
+                    // Bottom row: Episodes, Audio & Subtitles, Next episode
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          if (widget.args.episodes.length > 1)
+                            _bottomAction(
+                              Icons.layers_outlined,
+                              'Episodes',
+                              _showEpisodes,
+                            ),
+                          _bottomAction(
+                            Icons.subtitles_outlined,
+                            'Audio & Subtitles',
+                            _showTracks,
+                          ),
+                          if (_index + 1 < widget.args.episodes.length)
+                            _bottomAction(
+                              Icons.skip_next,
+                              'Next episode',
+                              () => _playEpisode(_index + 1),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _skipButton(int seconds) {
+    return InkWell(
+      customBorder: const CircleBorder(),
+      onTap: () => _seekBy(seconds),
+      child: SizedBox(
+        width: 64,
+        height: 64,
+        child: Stack(alignment: Alignment.center, children: [
+          Icon(
+            seconds < 0 ? Icons.replay : Icons.forward_10,
+            color: Colors.white,
+            size: 44,
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: Text(
+              '10',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _bottomAction(IconData icon, String label, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, color: Colors.white, size: 24),
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  void _showEpisodes() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => ListView.builder(
+        shrinkWrap: true,
+        itemCount: widget.args.episodes.length,
+        itemBuilder: (_, i) => ListTile(
+          leading: Text('${i + 1}',
+              style: const TextStyle(color: AppColors.textSecondary)),
+          title: Text(
+            widget.args.episodes[i].title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontWeight: i == _index ? FontWeight.w800 : FontWeight.w500,
+              color: i == _index ? Colors.white : AppColors.textSecondary,
+            ),
+          ),
+          trailing: i == _index
+              ? const Icon(Icons.play_arrow, color: AppColors.brand)
+              : null,
+          onTap: () {
+            Navigator.pop(context);
+            _playEpisode(i);
+          },
+        ),
+      ),
+    );
+  }
+
+  void _showTracks() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => StatefulBuilder(
+        builder: (_, setSheet) => ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text('Audio',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            ),
+            for (final t in _tracks.audio)
+              ListTile(
+                title: Text(t.title ?? t.language ?? 'Audio ${t.id}'),
+                subtitle: t.language != null ? Text(t.language!) : null,
+                trailing: _track.audio.id == t.id
+                    ? const Icon(Icons.check, color: AppColors.brand)
+                    : null,
+                onTap: () {
+                  _player.setAudioTrack(t);
+                  setSheet(() {});
+                },
+              ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
+              child: Text('Subtitles',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            ),
+            ListTile(
+              title: const Text('Off'),
+              trailing: _track.subtitle.id == 'no'
+                  ? const Icon(Icons.check, color: AppColors.brand)
+                  : null,
+              onTap: () {
+                _player.setSubtitleTrack(SubtitleTrack.no());
+                setSheet(() {});
+              },
+            ),
+            for (final t in _tracks.subtitle)
+              ListTile(
+                title: Text(t.title ?? t.language ?? 'Subtitle ${t.id}'),
+                subtitle: t.language != null ? Text(t.language!) : null,
+                trailing: _track.subtitle.id == t.id
+                    ? const Icon(Icons.check, color: AppColors.brand)
+                    : null,
+                onTap: () {
+                  _player.setSubtitleTrack(t);
+                  setSheet(() {});
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -11,6 +11,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../home/data/movie_post.dart';
 import '../../home/presentation/widgets/movie_card.dart';
 import '../../my_list/data/my_list_store.dart';
+import '../../player/presentation/player_page.dart';
 import '../data/post_details.dart';
 
 /// Movie / series details: backdrop with play button, overlapping poster,
@@ -29,6 +30,7 @@ class _DetailsPageState extends State<DetailsPage> {
   bool _failed = false;
   bool _expanded = false;
   int _seasonIndex = 0;
+  List<EpisodeItem> _currentEpisodes = const [];
   List<MoviePost> _similar = const [];
 
   @override
@@ -104,6 +106,7 @@ class _DetailsPageState extends State<DetailsPage> {
         : (_details?.episodes ?? const <EpisodeItem>[]);
     final similar = _similar;
 
+    _currentEpisodes = episodes;
     return RefreshIndicator(
       color: AppColors.brand,
       backgroundColor: AppColors.surfaceElevated,
@@ -190,6 +193,25 @@ class _DetailsPageState extends State<DetailsPage> {
     );
   }
 
+  void _play(MoviePost post, {int index = 0}) {
+    if (_currentEpisodes.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No stream available for this title')),
+      );
+      return;
+    }
+    context.push(
+      '/player',
+      extra: PlayerArgs(
+        title: post.title,
+        url: _currentEpisodes[index].link,
+        postId: post.idInt,
+        episodes: _currentEpisodes,
+        episodeIndex: index,
+      ),
+    );
+  }
+
   Widget _hero(BuildContext context, MoviePost post) {
     final height = MediaQuery.sizeOf(context).height * .44;
     return SizedBox(
@@ -234,7 +256,7 @@ class _DetailsPageState extends State<DetailsPage> {
                 ),
                 child: InkWell(
                   customBorder: const CircleBorder(),
-                  onTap: () {},
+                  onTap: () => _play(post),
                   child: const SizedBox(
                     width: 72,
                     height: 72,
@@ -405,7 +427,7 @@ class _DetailsPageState extends State<DetailsPage> {
         SizedBox(
           width: double.infinity,
           child: FilledButton.icon(
-            onPressed: () {},
+            onPressed: () => _play(post),
             icon: const Icon(FluentIcons.play_24_filled, size: 20),
             label: Text(hasProgress ? 'Resume' : 'Play'),
             style: FilledButton.styleFrom(
@@ -701,7 +723,7 @@ class _DetailsPageState extends State<DetailsPage> {
 
   Widget _episodeRow(MoviePost post, EpisodeItem episode, int index) {
     return InkWell(
-      onTap: () {},
+      onTap: () => _play(post, index: index),
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
         decoration: const BoxDecoration(

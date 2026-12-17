@@ -56,12 +56,12 @@ class _HomePageState extends State<HomePage> {
             const Padding(padding: EdgeInsets.fromLTRB(20, 20, 20, 12),
                 child: Text('Trending Now', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
             SizedBox(
-              height: 262,
+              height: 165,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 itemCount: posts.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 14),
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (_, i) => MovieCard(post: posts[i]),
               ),
             ),

@@ -71,10 +71,15 @@ class MyListStore {
     ];
   }
 
-  static String _progressKey(int id, String? episodeKey) =>
-      episodeKey == null || episodeKey.isEmpty
-          ? 'progress_$id'
-          : 'progress_${id}_${Uri.encodeComponent(episodeKey)}';
+  static String _progressKey(int id, String? episodeKey) {
+    if (episodeKey == null || episodeKey.isEmpty) return 'progress_$id';
+    // Hive keys cap at 255 chars; episode URLs are longer, so hash them.
+    var hash = 5381;
+    for (final unit in episodeKey.codeUnits) {
+      hash = ((hash << 5) + hash + unit) & 0x7fffffffffffffff;
+    }
+    return 'progress_${id}_${hash.toRadixString(16)}_${episodeKey.length}';
+  }
 
   ({int seconds, int total})? progress(int id, {String? episodeKey}) {
     final raw = _box.get(_progressKey(id, episodeKey));

@@ -28,6 +28,8 @@ class _DetailsPageState extends State<DetailsPage> {
   bool _loading = true;
   bool _failed = false;
   bool _expanded = false;
+  int _seasonIndex = 0;
+  List<MoviePost> _similar = const [];
 
   @override
   void initState() {
@@ -43,18 +45,47 @@ class _DetailsPageState extends State<DetailsPage> {
     try {
       final data = await sl<CircleFtpService>().postDetails(widget.id);
       if (!mounted) return;
-      setState(() {
-        _loading = false;
-        if (data is Map) {
-          _details = PostDetails.fromJson(Map<String, dynamic>.from(data));
-        }
-      });
+      if (data is Map) {
+        _details = PostDetails.fromJson(Map<String, dynamic>.from(data));
+      }
+      setState(() => _loading = false);
+      _loadSimilar();
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _loading = false;
         _failed = true;
       });
+    }
+  }
+
+  /// Desktop gets More Like This from the first category's posts.
+  Future<void> _loadSimilar() async {
+    final details = _details;
+    if (details == null) return;
+    if (details.similar.isNotEmpty) {
+      setState(() => _similar = details.similar);
+      return;
+    }
+    if (details.categories.isEmpty || details.categories.first.id == 0) {
+      return;
+    }
+    try {
+      final data = await sl<CircleFtpService>()
+          .categoryPosts(details.categories.first.id, page: 1, limit: 13);
+      final raw = data is Map
+          ? (data['posts'] ?? data['data'])
+          : data;
+      if (!mounted || raw is! List) return;
+      setState(() {
+        _similar = [
+          for (final item in raw)
+            if (item is Map)
+              MoviePost.fromJson(Map<String, dynamic>.from(item)),
+        ].where((m) => m.idInt != widget.id).take(12).toList();
+      });
+    } catch (_) {
+      // Similar is optional; keep the page as-is.
     }
   }
 
@@ -67,8 +98,11 @@ class _DetailsPageState extends State<DetailsPage> {
     final store = sl<MyListStore>();
     final inList = store.contains(post.idInt);
     final progress = store.progress(post.idInt);
-    final episodes = _details?.episodes ?? const <EpisodeItem>[];
-    final similar = _details?.similar ?? const <MoviePost>[];
+    final seasons = _details?.seasons ?? const <SeasonItem>[];
+    final episodes = seasons.isNotEmpty
+        ? seasons[_seasonIndex.clamp(0, seasons.length - 1)].episodes
+        : (_details?.episodes ?? const <EpisodeItem>[]);
+    final similar = _similar;
 
     return RefreshIndicator(
       color: AppColors.brand,
@@ -94,14 +128,22 @@ class _DetailsPageState extends State<DetailsPage> {
               SliverToBoxAdapter(child: _synopsis(_details!.description!)),
             if (_details?.categories.isNotEmpty ?? false)
               SliverToBoxAdapter(child: _categories(_details!.categories)),
+            if ((_details?.tags.isNotEmpty ?? false) ||
+                _details?.createdAt != null ||
+                (post.fullTitle != null && post.fullTitle != post.title))
+              SliverToBoxAdapter(child: _info(post)),
           ],
           if (episodes.isNotEmpty) ...[
             SliverToBoxAdapter(
               child: _sectionTitle(
-                episodes.length == 1 ? 'Watch' : 'Episodes',
+                episodes.length == 1 && seasons.isEmpty
+                    ? 'Watch'
+                    : 'Episodes',
                 trailing: episodes.length > 1 ? '${episodes.length}' : null,
               ),
             ),
+            if (seasons.length > 1)
+              SliverToBoxAdapter(child: _seasonSelector(seasons)),
             SliverList.builder(
               itemCount: episodes.length,
               itemBuilder: (_, i) => _episodeRow(post, episodes[i], i),
@@ -214,6 +256,17 @@ class _DetailsPageState extends State<DetailsPage> {
       if (post.watchTime?.isNotEmpty ?? false)
         _pill(label: post.watchTime!),
       if (post.type?.isNotEmpty ?? false) _pill(label: post.type!),
+      if (post.viewCount != null && post.viewCount! > 0)
+        _pill(
+          icon: Icons.visibility_outlined,
+          label: '${_compact(post.viewCount!)} views',
+          color: const Color(0xFF22D3EE),
+        ),
+      _pill(
+        icon: Icons.circle,
+        label: 'Stream Ready',
+        color: const Color(0xFF34D399),
+      ),
     ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
@@ -439,17 +492,140 @@ class _DetailsPageState extends State<DetailsPage> {
     );
   }
 
-  Widget _categories(List<String> categories) {
+  Widget _categories(List<CategoryRef> categories) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-      child: Text(
-        categories.join('  •  '),
-        style: const TextStyle(
-          color: AppColors.textSecondary,
-          fontSize: 13,
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text(
+          'CATEGORIES & GENRES',
+          style: TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.2,
+          ),
         ),
+        const SizedBox(height: 10),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final cat in categories)
+            Material(
+              color: AppColors.surfaceElevated,
+              borderRadius: BorderRadius.circular(999),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(999),
+                onTap: cat.id == 0
+                    ? null
+                    : () => context.push(
+                          '/categories/${cat.id}?name=${Uri.encodeComponent(cat.name)}',
+                        ),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  child: Text(
+                    cat.name,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      ]),
+    );
+  }
+
+  Widget _info(MoviePost post) {
+    final details = _details!;
+    final rows = <(String, String)>[
+      if (post.fullTitle != null && post.fullTitle != post.title)
+        ('Release title', post.fullTitle!),
+      if (details.tags.isNotEmpty) ('Tags', details.tags.join(', ')),
+      if (details.createdAt != null)
+        ('Added', details.createdAt!.split('T').first),
+    ];
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0) const Divider(height: 24, color: AppColors.border),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(
+                width: 104,
+                child: Text(
+                  rows[i].$1,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  rows[i].$2,
+                  style: const TextStyle(fontSize: 13, height: 1.4),
+                ),
+              ),
+            ]),
+          ],
+        ]),
       ),
     );
+  }
+
+  Widget _seasonSelector(List<SeasonItem> seasons) {
+    return SizedBox(
+      height: 44,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        itemCount: seasons.length,
+        itemBuilder: (_, i) {
+          final selected = i == _seasonIndex;
+          return Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Material(
+              color: selected ? AppColors.brand : AppColors.surfaceElevated,
+              borderRadius: BorderRadius.circular(999),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(999),
+                onTap: () => setState(() => _seasonIndex = i),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  child: Text(
+                    '${seasons[i].name}  ·  ${seasons[i].episodes.length}',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: selected ? Colors.white : AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  String _compact(int value) {
+    if (value >= 1000000) {
+      return '${(value / 1000000).toStringAsFixed(1)}M';
+    }
+    if (value >= 1000) return '${(value / 1000).toStringAsFixed(1)}K';
+    return '$value';
   }
 
   Widget _sectionTitle(String title, {String? trailing}) {

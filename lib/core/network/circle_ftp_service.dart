@@ -17,5 +17,5 @@ class CircleFtpService {
   Future<dynamic> search(String term) => get('/api/posts', query: {'searchTerm': term, 'order': 'desc'});
   Future<dynamic> postDetails(Object id) => get('/api/posts/$id');
   Future<dynamic> categoryPosts(Object id, {int page = 1, int limit = 20}) =>
-      get('/api/posts', query: {'categoryId': id, 'page': page, 'limit': limit});
+      get('/api/posts', query: {'category': id, 'page': page, 'limit': limit, 'order': 'desc'});
 }

@@ -1,11 +1,14 @@
+import 'dart:ui';
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 /// MediTouch iOS26-style app bar: 4-stop gradient fade, no blur.
 class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const GlassAppBar({super.key, this.title});
+  const GlassAppBar({super.key, this.title, this.onBack});
   /// Null shows the logo (home). Otherwise shows the page name.
   final String? title;
+  final VoidCallback? onBack;
   @override
   Size get preferredSize => const Size.fromHeight(78);
   @override
@@ -25,6 +28,26 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
           child: SizedBox(
             height: 46,
             child: Row(children: [
+              if (onBack != null) ...[
+                ClipOval(
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                    child: Material(
+                      color: AppColors.surface.withValues(alpha: .76),
+                      shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: .14))),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: onBack,
+                        child: const SizedBox(
+                          width: 38, height: 38,
+                          child: Icon(FluentIcons.arrow_left_24_filled, size: 18, color: AppColors.brand),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+              ],
               if (title == null)
                 Image.asset('assets/logo.png', height: 36, fit: BoxFit.contain)
               else

@@ -76,7 +76,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                                 borderRadius: BorderRadius.circular(14),
                                 splashColor: AppColors.brand.withValues(alpha: .18),
                                 highlightColor: AppColors.brand.withValues(alpha: .08),
-                                onTap: () => context.push('/category/${cats[i].id}?name=${Uri.encodeComponent(cats[i].name)}'),
+                                onTap: () => context.push('/categories/${cats[i].id}?name=${Uri.encodeComponent(cats[i].name)}'),
                                 child: Stack(children: [
                                   Positioned(
                                     right: -6, bottom: -18,

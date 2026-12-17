@@ -11,18 +11,25 @@ final appRouter = GoRouter(
   initialLocation: '/splash',
   routes: [
     GoRoute(path: '/splash', builder: (_, _) => const SplashPage()),
-    GoRoute(
-      path: '/category/:id',
-      builder: (_, state) => CategoryPage(
-        id: int.parse(state.pathParameters['id']!),
-        name: state.uri.queryParameters['name'] ?? 'Category',
-      ),
-    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),
       branches: [
         StatefulShellBranch(routes: [GoRoute(path: '/', builder: (_, __) => const HomePage())]),
-        StatefulShellBranch(routes: [GoRoute(path: '/categories', builder: (_, __) => const CategoriesPage())]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: '/categories',
+            builder: (_, __) => const CategoriesPage(),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (_, state) => CategoryPage(
+                  id: int.parse(state.pathParameters['id']!),
+                  name: state.uri.queryParameters['name'] ?? 'Category',
+                ),
+              ),
+            ],
+          ),
+        ]),
         StatefulShellBranch(routes: [GoRoute(path: '/search', builder: (_, __) => const SearchPage())]),
         StatefulShellBranch(routes: [GoRoute(path: '/my-list', builder: (_, __) => _placeholder('My List'))]),
       ],

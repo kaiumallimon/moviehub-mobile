@@ -4,9 +4,16 @@ import 'package:go_router/go_router.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/glass_app_bar.dart';
-class AppShell extends StatelessWidget {
+class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.navigationShell});
   final StatefulNavigationShell navigationShell;
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  int? _returnBranch;
+  StatefulNavigationShell get navigationShell => widget.navigationShell;
   static const _items = [
     (FluentIcons.home_24_regular, FluentIcons.home_24_filled, 'Home'),
     (FluentIcons.grid_24_regular, FluentIcons.grid_24_filled, 'Categories'),
@@ -15,11 +22,25 @@ class AppShell extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
+    final location = GoRouterState.of(context).uri.path;
+    final isNested = location.split('/').where((s) => s.isNotEmpty).length > 1;
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       extendBodyBehindAppBar: true,
       extendBody: true,
-      appBar: GlassAppBar(title: navigationShell.currentIndex == 0 ? null : _items[navigationShell.currentIndex].$3),
+      appBar: GlassAppBar(
+        onBack: (isNested || (_returnBranch != null && _returnBranch != navigationShell.currentIndex))
+            ? () {
+                if (isNested) {
+                  context.pop();
+                } else {
+                  final target = _returnBranch!;
+                  setState(() => _returnBranch = null);
+                  navigationShell.goBranch(target);
+                }
+              }
+            : null,
+        title: navigationShell.currentIndex == 0 ? null : _items[navigationShell.currentIndex].$3),
       body: navigationShell,
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
@@ -30,7 +51,8 @@ class AppShell extends StatelessWidget {
           ),
         ),
         padding: EdgeInsets.fromLTRB(16, 14, 16, bottomPadding > 0 ? bottomPadding + 4 : 12),
-        child: RepaintBoundary(
+        child: Row(children: [
+          Expanded(child: RepaintBoundary(
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(999),
@@ -49,10 +71,15 @@ class AppShell extends StatelessWidget {
                     border: Border.all(color: Colors.white.withValues(alpha: .14)),
                   ),
                   child: LayoutBuilder(builder: (context, constraints) {
-                    final itemWidth = constraints.maxWidth / _items.length;
-                    final active = navigationShell.currentIndex;
+                    final visible = [
+                      for (var i = 0; i < _items.length; i++)
+                        if (i != 2 && (!isNested || i != navigationShell.currentIndex)) i,
+                    ];
+                    final count = visible.length;
+                    final itemWidth = constraints.maxWidth / count;
+                    final active = visible.indexOf(navigationShell.currentIndex);
                     return Stack(children: [
-                      AnimatedPositioned(
+                      if (active >= 0) AnimatedPositioned(
                         duration: const Duration(milliseconds: 300),
                         curve: const Cubic(0.22, 1.0, 0.36, 1.0),
                         left: active * itemWidth, top: 0, bottom: 0, width: itemWidth,
@@ -62,9 +89,14 @@ class AppShell extends StatelessWidget {
                         )),
                       ),
                       Row(children: [
-                        for (var i = 0; i < _items.length; i++)
-                          Expanded(child: _NavItem(icon: _items[i].$1, selectedIcon: _items[i].$2, label: _items[i].$3, selected: i == active,
-                              onTap: () => navigationShell.goBranch(i))),
+                        for (final i in visible)
+                          Expanded(child: _NavItem(icon: _items[i].$1, selectedIcon: _items[i].$2, label: _items[i].$3, selected: i == navigationShell.currentIndex,
+                              onTap: () {
+                                if (isNested) {
+                                  setState(() => _returnBranch = navigationShell.currentIndex);
+                                }
+                                navigationShell.goBranch(i);
+                              })),
                       ]),
                     ]);
                   }),
@@ -72,7 +104,41 @@ class AppShell extends StatelessWidget {
               ),
             ),
           ),
-        ),
+        )),
+          Padding(
+            padding: const EdgeInsets.only(left: 10),
+            child: ClipOval(
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                child: Material(
+                  color: AppColors.surface.withValues(alpha: .76),
+                  shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: .14))),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () {
+                      if (isNested) {
+                        setState(() => _returnBranch = navigationShell.currentIndex);
+                      }
+                      navigationShell.goBranch(2);
+                    },
+                    child: SizedBox(
+                      width: 64, height: 64,
+                      child: Icon(
+                        navigationShell.currentIndex == 2
+                            ? FluentIcons.search_24_filled
+                            : FluentIcons.search_24_regular,
+                        size: 22,
+                        color: navigationShell.currentIndex == 2
+                            ? AppColors.brand
+                            : AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ]),
       ),
     );
   }

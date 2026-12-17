@@ -7,15 +7,15 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// Null shows the logo (home). Otherwise shows the page name.
   final String? title;
   @override
-  Size get preferredSize => const Size.fromHeight(54);
+  Size get preferredSize => const Size.fromHeight(78);
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter, end: Alignment.bottomCenter,
-          colors: [AppColors.background, AppColors.background.withValues(alpha: .90), AppColors.background.withValues(alpha: .50), AppColors.background.withValues(alpha: 0)],
-          stops: const [0.0, 0.45, 0.80, 1.0],
+          colors: [AppColors.background, AppColors.background.withValues(alpha: .95), AppColors.background.withValues(alpha: .75), AppColors.background.withValues(alpha: 0)],
+          stops: const [0.0, 0.45, 0.75, 1.0],
         ),
       ),
       child: SafeArea(

@@ -52,6 +52,7 @@ class _PlayerPageState extends State<PlayerPage> {
   Timer? _hideTimer;
   Timer? _saveTimer;
   bool _softwareFallback = false;
+  double _rate = 1.0;
   final List<StreamSubscription<dynamic>> _subs = [];
 
   String get _url => widget.args.episodes.isNotEmpty
@@ -333,6 +334,11 @@ class _PlayerPageState extends State<PlayerPage> {
                             'Audio & Subtitles',
                             _showTracks,
                           ),
+                          _bottomAction(
+                            Icons.speed,
+                            'Speed (${_rate == 1.0 ? '1x' : '${_rate}x'})',
+                            _showSpeed,
+                          ),
                           if (_index + 1 < widget.args.episodes.length)
                             _bottomAction(
                               Icons.skip_next,
@@ -415,6 +421,41 @@ class _PlayerPageState extends State<PlayerPage> {
             _playEpisode(i);
           },
         ),
+      ),
+    );
+  }
+
+  void _showSpeed() {
+    const speeds = [0.5, 0.75, 1.0, 1.25, 1.5];
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text('Playback speed',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+          ),
+          for (final s in speeds)
+            ListTile(
+              title: Text(s == 1.0 ? 'Normal (1x)' : '${s}x'),
+              trailing: _rate == s
+                  ? const Icon(Icons.check, color: AppColors.brand)
+                  : null,
+              onTap: () {
+                setState(() => _rate = s);
+                _player.setRate(s);
+                Navigator.pop(context);
+                _scheduleHide();
+              },
+            ),
+        ],
       ),
     );
   }

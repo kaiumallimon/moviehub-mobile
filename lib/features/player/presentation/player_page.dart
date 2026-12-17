@@ -201,7 +201,8 @@ class _PlayerPageState extends State<PlayerPage> {
         },
         child: Stack(fit: StackFit.expand, children: [
           Video(controller: _controller, controls: NoVideoControls),
-          if (_buffering) const Center(child: AppLoader(radius: 20)),
+          if (_buffering && _playing)
+            const Center(child: AppLoader(radius: 20)),
           AnimatedOpacity(
             opacity: _controls ? 1 : 0,
             duration: const Duration(milliseconds: 250),

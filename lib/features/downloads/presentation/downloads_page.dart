@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_snack_bar.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../details/data/post_details.dart';
 import '../../player/presentation/player_page.dart';
 import '../data/download_service.dart';
@@ -99,32 +100,11 @@ class _DownloadsPageState extends State<DownloadsPage> {
         builder: (context, records, _) {
           if (records.isEmpty) {
             return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      FluentIcons.arrow_download_24_regular,
-                      size: 48,
-                      color: AppColors.textSecondary,
-                    ),
-                    SizedBox(height: 16),
-                    Text(
-                      'No downloads yet',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    SizedBox(height: 6),
-                    Text(
-                      'Download movies and episodes to watch offline.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.textSecondary),
-                    ),
-                  ],
-                ),
+              child: EmptyState(
+                icon: FluentIcons.arrow_download_24_regular,
+                title: 'No downloads yet',
+                message:
+                    'Download movies and episodes to watch offline, anytime.',
               ),
             );
           }

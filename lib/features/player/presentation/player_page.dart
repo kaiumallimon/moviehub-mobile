@@ -82,7 +82,7 @@ class _PlayerPageState extends State<PlayerPage> {
     ]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     debugPrint('PLAYER initState');
-    _createPlayer(software: false);
+    _createPlayer(software: true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       debugPrint('PLAYER post frame');
       _open(resume: true);

@@ -389,7 +389,7 @@ class _DetailsPageState extends State<DetailsPage> {
   ) {
     final hasProgress = progress != null && progress.total > 0;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
       child: Column(children: [
         SizedBox(
           width: double.infinity,

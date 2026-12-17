@@ -52,9 +52,9 @@ class _CategoriesPageState extends State<CategoriesPage> {
                         Padding(
                           padding: const EdgeInsets.only(bottom: 12),
                           child: SizedBox(
-                            height: 168,
+                            height: 118,
                             width: double.infinity,
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.end, children: [
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
                               Text('Browse', style: GoogleFonts.bricolageGrotesque(fontSize: 32, fontWeight: FontWeight.w800, height: 1.0)),
                               Text('Categories', style: GoogleFonts.bricolageGrotesque(fontSize: 32, fontWeight: FontWeight.w800, height: 1.0, color: AppColors.brand)),
                               const SizedBox(height: 8),

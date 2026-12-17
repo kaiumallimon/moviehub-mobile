@@ -235,7 +235,7 @@ class _PlayerPageState extends State<PlayerPage> {
       behavior: HitTestBehavior.opaque,
       onVerticalDragUpdate: (d) {
         final h = MediaQuery.sizeOf(context).height;
-        onChanged((value - d.delta.dy / (h * .6)).clamp(0.0, 1.0));
+        onChanged((value - d.delta.dy / (h * .8)).clamp(0.0, 1.0));
       },
       child: Container(
         width: double.infinity,
@@ -248,6 +248,16 @@ class _PlayerPageState extends State<PlayerPage> {
         child: Opacity(
           opacity: visible ? 1 : 0,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(
+              isBrightness
+                  ? Icons.brightness_6_outlined
+                  : (value == 0
+                      ? Icons.volume_off_outlined
+                      : Icons.volume_up_outlined),
+              color: Colors.white,
+              size: 20,
+            ),
+            const SizedBox(height: 10),
           SizedBox(
             height: 120,
             width: 6,
@@ -258,8 +268,14 @@ class _PlayerPageState extends State<PlayerPage> {
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),
-              FractionallySizedBox(
-                heightFactor: value.clamp(0.0, 1.0),
+              TweenAnimationBuilder<double>(
+                tween: Tween(end: value.clamp(0.0, 1.0)),
+                duration: const Duration(milliseconds: 120),
+                curve: Curves.easeOut,
+                builder: (_, v, child) => FractionallySizedBox(
+                  heightFactor: v,
+                  child: child,
+                ),
                 child: Container(
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
@@ -279,7 +295,8 @@ class _PlayerPageState extends State<PlayerPage> {
               ),
             ]),
           ),
-        ]),
+          ]),
+        ),
       ),
     );
   }
@@ -324,9 +341,7 @@ class _PlayerPageState extends State<PlayerPage> {
           ),
           if (_loadFailed)
             Center(
-              child: Opacity(
-          opacity: visible ? 1 : 0,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Icons.wifi_off, color: Colors.white, size: 44),
                 const SizedBox(height: 12),
                 const Text('Could not load this video',
@@ -636,8 +651,6 @@ class _PlayerPageState extends State<PlayerPage> {
       builder: (_) => StatefulBuilder(
         builder: (_, setSheet) => Padding(
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
-          child: Opacity(
-          opacity: visible ? 1 : 0,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('Playback speed',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),

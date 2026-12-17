@@ -38,8 +38,9 @@ class MyListStore {
             MoviePost.fromJson(Map<String, dynamic>.from(_box.get(key) as Map)),
       ];
 
-  Future<void> saveProgress(int id, int seconds, int totalSeconds) =>
-      _box.put('progress_$id', {
+  Future<void> saveProgress(int id, int seconds, int totalSeconds,
+          {String? episodeKey}) =>
+      _box.put(_progressKey(id, episodeKey), {
         'seconds': seconds,
         'total': totalSeconds,
         'updatedAt': DateTime.now().millisecondsSinceEpoch,
@@ -57,7 +58,7 @@ class MyListStore {
       final total = (raw['total'] as num?)?.toInt() ?? 0;
       if (seconds < 30 || total <= 0 || seconds >= total - 60) continue;
       entries.add((
-        id: int.tryParse(k.substring(9)) ?? 0,
+        id: int.tryParse(k.substring(9).split('_').first) ?? 0,
         seconds: seconds,
         total: total,
         updatedAt: (raw['updatedAt'] as num?)?.toInt() ?? 0,
@@ -70,8 +71,13 @@ class MyListStore {
     ];
   }
 
-  ({int seconds, int total})? progress(int id) {
-    final raw = _box.get('progress_$id');
+  static String _progressKey(int id, String? episodeKey) =>
+      episodeKey == null || episodeKey.isEmpty
+          ? 'progress_$id'
+          : 'progress_${id}_${Uri.encodeComponent(episodeKey)}';
+
+  ({int seconds, int total})? progress(int id, {String? episodeKey}) {
+    final raw = _box.get(_progressKey(id, episodeKey));
     if (raw is! Map) return null;
     return (seconds: (raw['seconds'] as num?)?.toInt() ?? 0,
         total: (raw['total'] as num?)?.toInt() ?? 0);

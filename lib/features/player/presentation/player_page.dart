@@ -158,7 +158,10 @@ class _PlayerPageState extends State<PlayerPage> {
     if (_disposed) return;
     if (mounted) setState(() => _loadFailed = false);
     final saved =
-        resume ? sl<MyListStore>().progress(widget.args.postId) : null;
+        resume
+            ? sl<MyListStore>()
+                .progress(widget.args.postId, episodeKey: _url)
+            : null;
     var target = startAt ??
         (saved != null ? Duration(seconds: saved.seconds) : Duration.zero);
     if (saved != null && saved.total > 0 && saved.seconds >= saved.total - 10) {
@@ -182,7 +185,8 @@ class _PlayerPageState extends State<PlayerPage> {
   void _save() {
     if (_duration.inSeconds > 0) {
       sl<MyListStore>().saveProgress(
-          widget.args.postId, _position.inSeconds, _duration.inSeconds);
+          widget.args.postId, _position.inSeconds, _duration.inSeconds,
+          episodeKey: _url);
     }
   }
 

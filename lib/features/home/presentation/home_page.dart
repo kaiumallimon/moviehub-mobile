@@ -115,11 +115,11 @@ class _HomePageState extends State<HomePage> {
           borderRadius: radius,
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(label,
                   style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 15,
                       fontWeight: FontWeight.w600,
                       color: selected ? Colors.black : Colors.white)),
               if (trailing != null) ...[
@@ -177,7 +177,7 @@ class _HomePageState extends State<HomePage> {
             const SizedBox(height: 108),
             // Netflix-style filter chips
             SizedBox(
-              height: 40,
+              height: 48,
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.fromLTRB(16, 0, 32, 0),

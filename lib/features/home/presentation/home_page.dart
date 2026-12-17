@@ -293,7 +293,7 @@ class _HomePageState extends State<HomePage> {
                                           vertical: 13),
                                       shape: RoundedRectangleBorder(
                                           borderRadius:
-                                              BorderRadius.circular(999))),
+                                              BorderRadius.circular(8))),
                                   icon: const Icon(Icons.info_outline,
                                       size: 22),
                                   label: const Text('Info',
@@ -318,7 +318,7 @@ class _HomePageState extends State<HomePage> {
                                           vertical: 13),
                                       shape: RoundedRectangleBorder(
                                           borderRadius:
-                                              BorderRadius.circular(999))),
+                                              BorderRadius.circular(8))),
                                   icon: Icon(
                                       sl<MyListStore>()
                                               .contains(hero.idInt)

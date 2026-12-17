@@ -216,33 +216,7 @@ class _PlayerPageState extends State<PlayerPage> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
                       child: Row(children: [
-                        IconButton(
-                          onPressed: () => context.pop(),
-                          icon: const Icon(Icons.arrow_back,
-                              color: Colors.white, size: 28),
-                        ),
-                        Expanded(
-                          child: Text(
-                            _title,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () =>
-                              ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                                content: Text('Cast coming soon')),
-                          ),
-                          icon: const Icon(Icons.cast,
-                              color: Colors.white, size: 26),
-                        ),
+                        const SizedBox(width: 48),
                       ]),
                     ),
                     const Spacer(),

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'widgets/home_shimmer.dart';
 import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -63,7 +64,15 @@ class _HomePageState extends State<HomePage> {
         if (posts.isEmpty) return const Center(child: Text('No titles yet'));
         final featured = posts.take(5).toList();
         final hero = featured[_heroIndex % featured.length];
-        return ListView(
+        return RefreshIndicator(
+          color: AppColors.brand,
+          backgroundColor: AppColors.surfaceElevated,
+          displacement: 90,
+          onRefresh: () async {
+            setState(() { _future = _load(); _heroIndex = 0; });
+            await _future;
+          },
+          child: ListView(
           padding: EdgeInsets.zero,
           children: [
             Stack(
@@ -161,6 +170,7 @@ class _HomePageState extends State<HomePage> {
             ],
             const SizedBox(height: 110),
           ],
+          ),
         );
       },
     );

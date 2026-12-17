@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "MovieHub (phone)",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "adb-624abce1-HO9K8h._adb-tls-connect._tcp",
+      "program": "lib/main.dart"
+    },
+    {
+      "name": "MovieHub (phone profile)",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "adb-624abce1-HO9K8h._adb-tls-connect._tcp",
+      "program": "lib/main.dart",
+      "flutterMode": "profile"
+    },
+    {
+      "name": "MovieHub (emulator)",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "adb-624abce1-HO9K8h._adb-tls-connect._tcp",
+      "program": "lib/main.dart"
+    }
+  ]
+}

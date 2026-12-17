@@ -33,7 +33,7 @@ class _AppShellState extends State<AppShell> {
       ),
       builder: (sheetContext) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+          padding: const EdgeInsets.fromLTRB(0, 12, 0, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -49,13 +49,16 @@ class _AppShellState extends State<AppShell> {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20),
+                child: Text(
                 'Library Options',
                 style: TextStyle(
                   fontFamily: 'BricolageGrotesque',
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
+                ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -97,7 +100,7 @@ class _AppShellState extends State<AppShell> {
   }) {
     final color = destructive ? AppColors.brand : AppColors.textPrimary;
     return ListTile(
-      contentPadding: EdgeInsets.zero,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
       leading: Icon(icon, color: color),
       title: Text(label, style: TextStyle(color: color)),
       onTap: () => Navigator.pop(context, value),

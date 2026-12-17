@@ -103,7 +103,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _chip(String label, bool selected, VoidCallback onTap,
-      {IconData? trailing, BorderRadius radius = BorderRadius.zero}) {
+      {IconData? trailing,
+      BorderRadius radius = const BorderRadius.all(Radius.circular(10))}) {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: Material(
@@ -185,8 +186,11 @@ class _HomePageState extends State<HomePage> {
                   _chip('Shows', _filter == 'series',
                       () => setState(() => _filter =
                           _filter == 'series' ? null : 'series'),
-                      radius: const BorderRadius.horizontal(
-                          left: Radius.circular(999))),
+                      radius: const BorderRadius.only(
+                          topLeft: Radius.circular(999),
+                          bottomLeft: Radius.circular(999),
+                          topRight: Radius.circular(10),
+                          bottomRight: Radius.circular(10))),
                   _chip('Movies', _filter == 'singleVideo',
                       () => setState(() => _filter =
                           _filter == 'singleVideo' ? null : 'singleVideo')),
@@ -196,8 +200,11 @@ class _HomePageState extends State<HomePage> {
                   _chip('Categories', false,
                       () => context.go('/categories'),
                       trailing: Icons.keyboard_arrow_down,
-                      radius: const BorderRadius.horizontal(
-                          right: Radius.circular(999))),
+                      radius: const BorderRadius.only(
+                          topRight: Radius.circular(999),
+                          bottomRight: Radius.circular(999),
+                          topLeft: Radius.circular(10),
+                          bottomLeft: Radius.circular(10))),
                 ],
               ),
             ),

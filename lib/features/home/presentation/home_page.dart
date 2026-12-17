@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_loader.dart';
 import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -52,7 +53,7 @@ class _HomePageState extends State<HomePage> {
       future: _future,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator(color: AppColors.brand));
+          return const Center(child: AppLoader());
         }
         if (snap.hasError) {
           return Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('Could not load home feed.\n${snap.error}', textAlign: TextAlign.center)));

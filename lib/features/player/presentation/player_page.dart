@@ -56,6 +56,7 @@ class _PlayerPageState extends State<PlayerPage> {
   Timer? _saveTimer;
   bool _softwareFallback = false;
   double _rate = 1.0;
+  double _subDelay = 0;
   double _brightness = .5;
   double _volume = .5;
   Timer? _gestureTimer;
@@ -876,10 +877,13 @@ class _PlayerPageState extends State<PlayerPage> {
     final subtitles = _tracks.subtitle
         .where((t) => t.id != 'auto' && t.id != 'no')
         .toList();
+    var selAudio = _track.audio.id;
+    var selSub = _track.subtitle.id;
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.surface,
       isScrollControlled: true,
+      enableDrag: false,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -889,7 +893,8 @@ class _PlayerPageState extends State<PlayerPage> {
           child: SingleChildScrollView(
             child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: Column(children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -906,10 +911,11 @@ class _PlayerPageState extends State<PlayerPage> {
                     _trackTile(
                       _trackLabel(
                           audios[i].title, audios[i].language, 'Audio ${i + 1}'),
-                      selected: _track.audio.id == audios[i].id,
-                      onTap: () {
-                        _player.setAudioTrack(audios[i]);
+                      selected: selAudio == audios[i].id,
+                      onTap: () async {
+                        selAudio = audios[i].id;
                         setSheet(() {});
+                        await _player.setAudioTrack(audios[i]);
                       },
                     ),
                 ],
@@ -927,31 +933,84 @@ class _PlayerPageState extends State<PlayerPage> {
                   const SizedBox(height: 8),
                   _trackTile(
                     'Off',
-                    selected: _track.subtitle.id == 'no',
-                    onTap: () {
-                      _player.setSubtitleTrack(SubtitleTrack.no());
+                    selected: selSub == 'no',
+                    onTap: () async {
+                      selSub = 'no';
                       setSheet(() {});
+                      await _player.setSubtitleTrack(SubtitleTrack.no());
                     },
                   ),
                   for (var i = 0; i < subtitles.length; i++)
                     _trackTile(
                       _trackLabel(subtitles[i].title, subtitles[i].language,
                           'Subtitle ${i + 1}'),
-                      selected: _track.subtitle.id == subtitles[i].id,
-                      onTap: () {
-                        _player.setSubtitleTrack(subtitles[i]);
+                      selected: selSub == subtitles[i].id,
+                      onTap: () async {
+                        selSub = subtitles[i].id;
                         setSheet(() {});
+                        await _player.setSubtitleTrack(subtitles[i]);
+                        // Re-apply delay so the new track uses it.
+                        final platform = _player.platform;
+                        if (platform is NativePlayer && _subDelay != 0) {
+                          await platform.setProperty(
+                              'sub-delay', _subDelay.toString());
+                        }
                       },
                     ),
                 ],
               ),
             ),
+            ]),
+            const SizedBox(height: 24),
+            Row(children: [
+              const Expanded(
+                child: Text('Subtitle timing',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600)),
+              ),
+              IconButton(
+                onPressed: () => _adjustSubDelay(-0.5, setSheet),
+                icon: const Icon(Icons.remove_circle_outline,
+                    color: Colors.white),
+              ),
+              SizedBox(
+                width: 64,
+                child: Text(
+                  _subDelay == 0
+                      ? 'In sync'
+                      : '${_subDelay > 0 ? '+' : ''}${_subDelay.toStringAsFixed(1)}s',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white70),
+                ),
+              ),
+              IconButton(
+                onPressed: () => _adjustSubDelay(0.5, setSheet),
+                icon: const Icon(Icons.add_circle_outline,
+                    color: Colors.white),
+              ),
+            ]),
+            const Text(
+                'Subtitles early? Tap +. Subtitles late? Tap -.',
+                style: TextStyle(color: Colors.white38, fontSize: 12)),
           ]),
             ),
           ),
         ),
       ),
     ).whenComplete(_scheduleHide);
+  }
+
+  Future<void> _adjustSubDelay(
+      double delta, void Function(void Function()) setSheet) async {
+    _subDelay = ((_subDelay + delta) * 2).round() / 2;
+    final platform = _player.platform;
+    if (platform is NativePlayer) {
+      await platform.setProperty('sub-delay', _subDelay.toString());
+    }
+    setSheet(() {});
+    if (mounted) setState(() {});
   }
 
   Widget _trackTile(String label,

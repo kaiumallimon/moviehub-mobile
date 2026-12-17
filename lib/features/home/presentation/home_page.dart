@@ -217,7 +217,10 @@ class _HomePageState extends State<HomePage> {
                                 color: AppColors.surfaceElevated)
                             : CachedNetworkImage(
                                 key: ValueKey(hero.id),
-                                imageUrl: hero.backdrop ?? hero.poster!,
+                                // Portrait key art fits the card shape.
+                                imageUrl: hero.poster ?? hero.backdrop!,
+                                width: double.infinity,
+                                height: double.infinity,
                                 fit: BoxFit.cover),
                       ),
                       const DecoratedBox(

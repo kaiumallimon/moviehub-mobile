@@ -152,6 +152,18 @@ class DownloadService {
       _started = false;
       return;
     }
+    // Cancel orphan native tasks (no matching record) so they cannot
+    // occupy concurrency slots and block the queue forever.
+    try {
+      final known = records.value.map((r) => r.taskId).toSet();
+      final orphans = (await downloader.allTasks(allGroups: true))
+          .where((task) => !known.contains(task.taskId))
+          .map((task) => task.taskId)
+          .toList();
+      if (orphans.isNotEmpty) {
+        await downloader.cancelTasksWithIds(orphans);
+      }
+    } catch (_) {}
     // Reconcile records with tasks that finished while the app was closed.
     for (final record in List.of(records.value)) {
       if (record.isComplete) continue;

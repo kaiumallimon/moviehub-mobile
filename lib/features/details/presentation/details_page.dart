@@ -461,6 +461,60 @@ class _DetailsPageState extends State<DetailsPage> {
     );
   }
 
+  Widget _episodeDownloadAction(MoviePost post, int index) {
+    final url = _currentEpisodes[index].link;
+    return ValueListenableBuilder(
+      valueListenable: DownloadService.instance.records,
+      builder: (context, records, _) {
+        DownloadRecord? record;
+        for (final r in records) {
+          if (r.url == url && r.status != 'canceled') record = r;
+        }
+        if (record != null && record.isActive) {
+          return IconButton(
+            tooltip: 'Pause ${(record.progress * 100).round()}%',
+            onPressed: () => DownloadService.instance.pause(record!),
+            icon: const Icon(
+              FluentIcons.pause_24_filled,
+              size: 22,
+              color: AppColors.brand,
+            ),
+          );
+        }
+        if (record != null && record.isPaused) {
+          return IconButton(
+            tooltip: 'Resume ${(record.progress * 100).round()}%',
+            onPressed: () => DownloadService.instance.resume(record!),
+            icon: const Icon(
+              FluentIcons.play_24_filled,
+              size: 22,
+              color: AppColors.brand,
+            ),
+          );
+        }
+        if (record != null && record.isComplete) {
+          return IconButton(
+            tooltip: 'Downloaded',
+            onPressed: () => context.push('/downloads'),
+            icon: const Icon(
+              FluentIcons.checkmark_24_filled,
+              size: 22,
+              color: AppColors.brand,
+            ),
+          );
+        }
+        return IconButton(
+          onPressed: () => _download(post, index: index),
+          icon: const Icon(
+            FluentIcons.arrow_download_24_regular,
+            size: 22,
+            color: AppColors.textPrimary,
+          ),
+        );
+      },
+    );
+  }
+
   Widget _downloadAction(MoviePost post) {
     final url = _currentEpisodes.isEmpty ? '' : _currentEpisodes.first.link;
     return ValueListenableBuilder(
@@ -965,14 +1019,7 @@ class _DetailsPageState extends State<DetailsPage> {
               ),
             ),
             const SizedBox(width: 10),
-            IconButton(
-              onPressed: () => _download(post, index: index),
-              icon: const Icon(
-                FluentIcons.arrow_download_24_regular,
-                size: 22,
-                color: AppColors.textPrimary,
-              ),
-            ),
+            _episodeDownloadAction(post, index),
           ],
         ),
       ),

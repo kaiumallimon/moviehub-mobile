@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -138,19 +137,19 @@ class _PlayerPageState extends State<PlayerPage> {
     final saved = resume
         ? sl<MyListStore>().progress(widget.args.postId)
         : null;
-    var target = startAt ??
+    var target =
+        startAt ??
         (saved != null ? Duration(seconds: saved.seconds) : Duration.zero);
     // Saved at/near the end: restart instead of resuming into the credits.
-    if (saved != null &&
-        saved.total > 0 &&
-        saved.seconds >= saved.total - 10) {
+    if (saved != null && saved.total > 0 && saved.seconds >= saved.total - 10) {
       target = Duration.zero;
     }
     if (target <= const Duration(seconds: 5)) target = Duration.zero;
     // Pass the start position to mpv directly instead of seeking right
     // after open, which races the demuxer and can kill the process.
     debugPrint(
-        'PLAYER open resume=$resume saved=$saved target=$target url=$_url');
+      'PLAYER open resume=$resume saved=$saved target=$target url=$_url',
+    );
     try {
       await _player.open(Media(_url, start: target));
       debugPrint('PLAYER open done');
@@ -183,8 +182,9 @@ class _PlayerPageState extends State<PlayerPage> {
 
   Future<void> _seekBy(int seconds) async {
     setState(() {
-      _seekSplash =
-          (_seekSplash.sign == seconds.sign) ? _seekSplash + seconds : seconds;
+      _seekSplash = (_seekSplash.sign == seconds.sign)
+          ? _seekSplash + seconds
+          : seconds;
     });
     _seekTimer?.cancel();
     _seekTimer = Timer(const Duration(milliseconds: 750), () {
@@ -252,66 +252,60 @@ class _PlayerPageState extends State<PlayerPage> {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onVerticalDragUpdate: (d) => onDelta(-d.delta.dy / height),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(999),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-          child: Container(
-            width: 52,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: .38),
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: Colors.white.withValues(alpha: .14)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, color: Colors.white, size: 20),
-                const SizedBox(height: 12),
-                Container(
-                  width: 7,
-                  height: height,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: .18),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: AnimatedFractionallySizedBox(
-                      duration: const Duration(milliseconds: 120),
-                      heightFactor: value.clamp(0.02, 1.0),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.bottomCenter,
-                            end: Alignment.topCenter,
-                            colors: [Color(0xFFB20710), AppColors.brand],
-                          ),
-                          borderRadius: BorderRadius.circular(999),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.brand.withValues(alpha: .55),
-                              blurRadius: 10,
-                            ),
-                          ],
-                        ),
+      child: Container(
+        width: 52,
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: .55),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: Colors.white.withValues(alpha: .14)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: Colors.white, size: 20),
+            const SizedBox(height: 12),
+            Container(
+              width: 7,
+              height: height,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: .18),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: AnimatedFractionallySizedBox(
+                  duration: const Duration(milliseconds: 120),
+                  heightFactor: value.clamp(0.02, 1.0),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
+                        colors: [Color(0xFFB20710), AppColors.brand],
                       ),
+                      borderRadius: BorderRadius.circular(999),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.brand.withValues(alpha: .55),
+                          blurRadius: 10,
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  '$pct',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
+            const SizedBox(height: 12),
+            Text(
+              '$pct',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -364,47 +358,52 @@ class _PlayerPageState extends State<PlayerPage> {
             if (_buffering && _playing)
               const Center(child: AppLoader(radius: 20)),
             if (_seekSplash != 0)
-            Positioned(
-              left: _seekSplash < 0 ? 0 : null,
-              right: _seekSplash > 0 ? 0 : null,
-              top: 0,
-              bottom: 0,
-              width: MediaQuery.sizeOf(context).width / 2,
-              child: IgnorePointer(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: .10),
-                    borderRadius: BorderRadius.horizontal(
-                      left: _seekSplash > 0
-                          ? const Radius.circular(999)
-                          : Radius.zero,
-                      right: _seekSplash < 0
-                          ? const Radius.circular(999)
-                          : Radius.zero,
+              Positioned(
+                left: _seekSplash < 0 ? 0 : null,
+                right: _seekSplash > 0 ? 0 : null,
+                top: 0,
+                bottom: 0,
+                width: MediaQuery.sizeOf(context).width / 2,
+                child: IgnorePointer(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: .10),
+                      borderRadius: BorderRadius.horizontal(
+                        left: _seekSplash > 0
+                            ? const Radius.circular(999)
+                            : Radius.zero,
+                        right: _seekSplash < 0
+                            ? const Radius.circular(999)
+                            : Radius.zero,
+                      ),
                     ),
-                  ),
-                  child: Center(
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(
-                        _seekSplash > 0 ? Icons.forward_10 : Icons.replay_10,
-                        color: Colors.white,
-                        size: 54,
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _seekSplash > 0
+                                ? Icons.forward_10
+                                : Icons.replay_10,
+                            color: Colors.white,
+                            size: 54,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            '${_seekSplash > 0 ? '+' : ''}$_seekSplash seconds',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        '${_seekSplash > 0 ? '+' : ''}$_seekSplash seconds',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ]),
+                    ),
                   ),
                 ),
               ),
-            ),
-          if (_zoomLabel != null)
+            if (_zoomLabel != null)
               Positioned(
                 top: 64,
                 left: 0,

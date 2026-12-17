@@ -1,6 +1,6 @@
 import '../../../core/config/app_config.dart';
 class MoviePost {
-  const MoviePost({required this.id, required this.title, this.poster, this.backdrop, this.year, this.rating, this.type, this.quality, this.watchTime, this.viewCount, this.fullTitle});
+  const MoviePost({required this.id, required this.title, this.poster, this.backdrop, this.year, this.rating, this.type, this.quality, this.watchTime, this.viewCount, this.fullTitle, this.categoryIds = const []});
   final Object id;
   final String title;
   final String? poster;
@@ -12,6 +12,7 @@ class MoviePost {
   final String? watchTime;
   final int? viewCount;
   final String? fullTitle;
+  final List<int> categoryIds;
   int get idInt => id is int ? id as int : int.tryParse(id.toString()) ?? 0;
   factory MoviePost.fromJson(Map<String, dynamic> j) {
     String? img(Object? v) {
@@ -32,6 +33,11 @@ class MoviePost {
       watchTime: j['watchTime']?.toString(),
       viewCount: (j['view'] as num?)?.toInt(),
       fullTitle: j['title']?.toString(),
+      categoryIds: [
+        if (j['categories'] is List)
+          for (final cat in j['categories'] as List)
+            if (cat is Map && cat['id'] is num) (cat['id'] as num).toInt(),
+      ],
     );
   }
 }

@@ -152,7 +152,8 @@ class _AppShellState extends State<AppShell> {
     final location = GoRouterState.of(context).uri.path;
     final isNested =
         location.split('/').where((s) => s.isNotEmpty).length > 1 ||
-        location == '/downloads';
+        location == '/downloads' ||
+        location == '/settings';
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
     return ValueListenableBuilder<String?>(
       valueListenable: appBarTitle,
@@ -189,6 +190,10 @@ class _AppShellState extends State<AppShell> {
           appBar: GlassAppBar(
             actions: (navigationShell.currentIndex == 0 && !isNested)
                 ? [
+                    _AppBarAction(
+                      icon: FluentIcons.settings_24_regular,
+                      onTap: () => context.push('/settings'),
+                    ),
                     ValueListenableBuilder(
                       valueListenable: DownloadService.instance.records,
                       builder: (_, records, __) => _AppBarAction(
@@ -225,6 +230,8 @@ class _AppShellState extends State<AppShell> {
                 ? null
                 : (location == '/downloads'
                       ? 'Downloads'
+                      : location == '/settings'
+                      ? 'Settings'
                       : location.contains('/details/')
                       ? (appBarTitle.value ?? '')
                       : (GoRouterState.of(context)

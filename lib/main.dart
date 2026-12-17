@@ -8,6 +8,7 @@ import 'core/di/injection.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/downloads/data/download_service.dart';
+import 'features/settings/data/settings_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,6 +19,7 @@ Future<void> main() async {
   runApp(const MovieHubApp());
   // Downloads initialize after first frame so they can never block splash.
   unawaited(DownloadService.instance.init());
+  unawaited(SettingsStore.instance.init());
 }
 
 class MovieHubApp extends StatelessWidget {

@@ -11,6 +11,7 @@ import '../../features/my_list/presentation/my_list_page.dart';
 import '../../features/home/data/movie_post.dart';
 import '../../features/player/presentation/player_page.dart';
 import '../../features/downloads/presentation/downloads_page.dart';
+import '../../features/settings/presentation/settings_page.dart';
 
 GoRoute _detailsRoute() => GoRoute(
   path: 'details/:id',
@@ -38,6 +39,10 @@ final appRouter = GoRouter(
               builder: (_, __) => const HomePage(),
               routes: [
                 _detailsRoute(),
+                GoRoute(
+                  path: 'settings',
+                  builder: (_, __) => const SettingsPage(),
+                ),
                 GoRoute(
                   path: 'downloads',
                   builder: (_, __) => const DownloadsPage(),

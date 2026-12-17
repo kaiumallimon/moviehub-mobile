@@ -9,7 +9,6 @@ import '../../../core/network/circle_ftp_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_loader.dart';
 import '../../../core/widgets/poster_shimmer.dart';
-import '../../categories/data/movie_category.dart';
 import '../../home/data/movie_post.dart';
 import '../../home/presentation/widgets/movie_card.dart';
 
@@ -46,7 +45,6 @@ class _SearchPageState extends State<SearchPage> {
   String _type = 'all'; // all | singleVideo | series
   String _sort = 'view.desc'; // view.desc | year.desc | name.asc
 
-  List<MovieCategory> _categories = const [];
   List<MoviePost> _initial = const [];
   List<MoviePost> _results = const [];
   bool _loading = true;
@@ -65,27 +63,12 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   Future<void> _loadInitial() async {
-    final service = sl<CircleFtpService>();
     try {
-      final results = await Future.wait([
-        service.categories(),
-        service.homeSections(),
-      ]);
+      final home = await sl<CircleFtpService>().homeSections();
       if (!mounted) return;
-      final catsRaw = results[0];
-      final catList = catsRaw is List
-          ? catsRaw
-          : (catsRaw is Map
-              ? (catsRaw['data'] ?? catsRaw['categories'] ?? const [])
-              : const []);
-      final home = results[1];
-      final most = home is Map ? (home['mostVisitedPosts'] ?? const []) : const [];
+      final most =
+          home is Map ? (home['mostVisitedPosts'] ?? const []) : const [];
       setState(() {
-        _categories = [
-          for (final item in catList as List)
-            if (item is Map)
-              MovieCategory.fromJson(Map<String, dynamic>.from(item)),
-        ];
         _initial = _parse(most);
         _results = _applyFilters(_initial);
         _loading = false;
@@ -232,37 +215,6 @@ class _SearchPageState extends State<SearchPage> {
               ],
             ),
             const SizedBox(height: 16),
-            const Divider(color: AppColors.border, height: 1),
-            SizedBox(
-              height: 52,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                children: [
-                  _chip(
-                    'All Categories',
-                    selected: _categoryId == null,
-                    onTap: () {
-                      setState(() => _categoryId = null);
-                      _schedule();
-                    },
-                  ),
-                  for (final cat in _categories) ...[
-                    const SizedBox(width: 8),
-                    _chip(
-                      cat.name,
-                      selected: _categoryId == cat.id,
-                      onTap: () {
-                        setState(() =>
-                            _categoryId = _categoryId == cat.id ? null : cat.id);
-                        _schedule();
-                      },
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const Divider(color: AppColors.border, height: 1),
             const SizedBox(height: 12),
             Row(children: [
               Container(

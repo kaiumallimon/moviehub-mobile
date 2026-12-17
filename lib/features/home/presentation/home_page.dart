@@ -103,16 +103,14 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _chip(String label, bool selected, VoidCallback onTap,
-      {IconData? trailing}) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: Material(
+      {IconData? trailing, BorderRadius radius = BorderRadius.zero}) {
+    return Material(
         color: selected
             ? Colors.white
             : AppColors.surfaceElevated.withValues(alpha: .85),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: radius,
         child: InkWell(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: radius,
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
@@ -131,7 +129,6 @@ class _HomePageState extends State<HomePage> {
             ]),
           ),
         ),
-      ),
     );
   }
 
@@ -184,7 +181,9 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   _chip('Shows', _filter == 'series',
                       () => setState(() => _filter =
-                          _filter == 'series' ? null : 'series')),
+                          _filter == 'series' ? null : 'series'),
+                      radius: const BorderRadius.horizontal(
+                          left: Radius.circular(999))),
                   _chip('Movies', _filter == 'singleVideo',
                       () => setState(() => _filter =
                           _filter == 'singleVideo' ? null : 'singleVideo')),
@@ -193,7 +192,9 @@ class _HomePageState extends State<HomePage> {
                           () => _filter = _filter == 'hot' ? null : 'hot')),
                   _chip('Categories', false,
                       () => context.go('/categories'),
-                      trailing: Icons.keyboard_arrow_down),
+                      trailing: Icons.keyboard_arrow_down,
+                      radius: const BorderRadius.horizontal(
+                          right: Radius.circular(999))),
                 ],
               ),
             ),

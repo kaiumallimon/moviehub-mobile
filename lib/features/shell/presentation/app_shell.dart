@@ -10,6 +10,7 @@ import '../../../core/widgets/glass_app_bar.dart';
 import '../../../core/widgets/app_bar_title.dart';
 import '../../../core/di/injection.dart';
 import '../../my_list/data/my_list_store.dart';
+import '../../downloads/data/download_service.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.navigationShell});
@@ -186,9 +187,13 @@ class _AppShellState extends State<AppShell> {
           appBar: GlassAppBar(
             actions: (navigationShell.currentIndex == 0 && !isNested)
                 ? [
-                    _AppBarAction(
-                      icon: FluentIcons.arrow_download_24_regular,
-                      onTap: () => context.push('/downloads'),
+                    ValueListenableBuilder(
+                      valueListenable: DownloadService.instance.records,
+                      builder: (_, records, __) => _AppBarAction(
+                        icon: FluentIcons.arrow_download_24_regular,
+                        badge: records.length,
+                        onTap: () => context.push('/downloads'),
+                      ),
                     ),
                   ]
                 : (navigationShell.currentIndex == 3 && !isNested)
@@ -426,6 +431,7 @@ class _NavItem extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final int badge;
   @override
   Widget build(BuildContext context) {
     final fg = selected ? AppColors.brand : AppColors.textSecondary;
@@ -473,12 +479,16 @@ class _NavItem extends StatelessWidget {
 }
 
 class _AppBarAction extends StatelessWidget {
-  const _AppBarAction({required this.icon, required this.onTap});
+  const _AppBarAction({
+    required this.icon,
+    required this.onTap,
+    this.badge = 0,
+  });
   final IconData icon;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    return ClipOval(
+    final button = ClipOval(
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
         child: Material(
@@ -497,6 +507,36 @@ class _AppBarAction extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (badge == 0) return button;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        button,
+        Positioned(
+          top: -4,
+          right: -4,
+          child: Container(
+            constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.brand,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: AppColors.background, width: 2),
+            ),
+            child: Text(
+              badge > 99 ? '99+' : '$badge',
+              style: const TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                height: 1,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

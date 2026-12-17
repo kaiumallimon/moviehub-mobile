@@ -226,20 +226,35 @@ class _DetailsPageState extends State<DetailsPage> {
     if (mounted) showAppSnackBar(context, 'Download started');
   }
 
-  void _play(MoviePost post, {int index = 0}) {
-    debugPrint('DETAILS play index=$index episodes=${_currentEpisodes.length}');
+  Future<void> _play(MoviePost post, {int index = 0}) async {
     if (_currentEpisodes.isEmpty ||
         _currentEpisodes[index].link.trim().isEmpty) {
       showAppSnackBar(context, 'This episode is not available yet');
       return;
     }
+    // Prefer the downloaded local file over streaming, per episode.
+    final episodes = <EpisodeItem>[];
+    for (final episode in _currentEpisodes) {
+      var link = episode.link;
+      for (final record in DownloadService.instance.records.value) {
+        if (record.url == episode.link && record.isComplete) {
+          final file = await DownloadService.instance.fileFor(record);
+          if (await file.exists() && await file.length() > 0) {
+            link = file.path;
+          }
+          break;
+        }
+      }
+      episodes.add(EpisodeItem(title: episode.title, link: link));
+    }
+    if (!mounted) return;
     context.push(
       '/player',
       extra: PlayerArgs(
         title: post.title,
-        url: _currentEpisodes[index].link,
+        url: episodes[index].link,
         postId: post.idInt,
-        episodes: _currentEpisodes,
+        episodes: episodes,
         episodeIndex: index,
       ),
     );

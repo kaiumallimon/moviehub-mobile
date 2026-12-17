@@ -141,27 +141,21 @@ class _PlayerPageState extends State<PlayerPage> {
   }
 
   Future<void> _open({required bool resume, Duration? startAt}) async {
-    await _player.open(Media(_url));
-    final target =
-        startAt ??
-        (resume
-            ? Duration(
-                seconds:
-                    sl<MyListStore>().progress(widget.args.postId)?.seconds ??
-                    0,
-              )
-            : Duration.zero);
-    if (target > const Duration(seconds: 5)) {
-      final duration = await _player.stream.duration
-          .firstWhere((d) => d > Duration.zero)
-          .timeout(const Duration(seconds: 20), onTimeout: () => Duration.zero);
-      if (!mounted || duration == Duration.zero) return;
-      // Never seek to/past the end; restart instead.
-      final clamped = target >= duration - const Duration(seconds: 10)
-          ? Duration.zero
-          : target;
-      if (clamped > Duration.zero) await _player.seek(clamped);
+    final saved = resume
+        ? sl<MyListStore>().progress(widget.args.postId)
+        : null;
+    var target = startAt ??
+        (saved != null ? Duration(seconds: saved.seconds) : Duration.zero);
+    // Saved at/near the end: restart instead of resuming into the credits.
+    if (saved != null &&
+        saved.total > 0 &&
+        saved.seconds >= saved.total - 10) {
+      target = Duration.zero;
     }
+    if (target <= const Duration(seconds: 5)) target = Duration.zero;
+    // Pass the start position to mpv directly instead of seeking right
+    // after open, which races the demuxer and can kill the process.
+    await _player.open(Media(_url, start: target));
   }
 
   void _save() {

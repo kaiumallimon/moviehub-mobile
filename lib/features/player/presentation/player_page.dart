@@ -108,9 +108,9 @@ class _PlayerPageState extends State<PlayerPage> {
     final native = _player.platform;
     if (native is NativePlayer) {
       native.setProperty('cache', 'yes');
-      native.setProperty('cache-secs', '180');
-      native.setProperty('demuxer-max-bytes', '268435456');
-      native.setProperty('demuxer-max-back-bytes', '67108864');
+      native.setProperty('cache-secs', '300');
+      native.setProperty('demuxer-max-bytes', '536870912');
+      native.setProperty('demuxer-max-back-bytes', '134217728');
       native.setProperty('cache-pause-initial', 'no');
     }
     _controller = VideoController(

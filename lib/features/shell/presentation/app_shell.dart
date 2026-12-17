@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/glass_app_bar.dart';
+import '../../../core/widgets/app_bar_title.dart';
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.navigationShell});
   final StatefulNavigationShell navigationShell;
@@ -25,7 +26,9 @@ class _AppShellState extends State<AppShell> {
     final location = GoRouterState.of(context).uri.path;
     final isNested = location.split('/').where((s) => s.isNotEmpty).length > 1;
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
-    return Scaffold(
+    return ValueListenableBuilder<String?>(
+      valueListenable: appBarTitle,
+      builder: (context, _, _) => Scaffold(
       extendBodyBehindAppBar: true,
       extendBody: true,
       appBar: GlassAppBar(
@@ -50,7 +53,12 @@ class _AppShellState extends State<AppShell> {
                 }
               }
             : null,
-        title: (navigationShell.currentIndex == 0 && !isNested) ? null : (isNested && navigationShell.currentIndex == 0 ? '' : (GoRouterState.of(context).uri.queryParameters['name'] ?? _items[navigationShell.currentIndex].$3))),
+        title: (navigationShell.currentIndex == 0 && !isNested)
+            ? null
+            : (location.contains('/details/')
+                ? (appBarTitle.value ?? '')
+                : (GoRouterState.of(context).uri.queryParameters['name'] ??
+                    _items[navigationShell.currentIndex].$3))),
       body: navigationShell,
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
@@ -157,6 +165,7 @@ class _AppShellState extends State<AppShell> {
             ),
           ),
         ]),
+      ),
       ),
     );
   }

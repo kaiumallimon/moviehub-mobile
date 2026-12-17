@@ -9,6 +9,7 @@ import 'package:shimmer/shimmer.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/network/circle_ftp_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_bar_title.dart';
 import '../../home/data/movie_post.dart';
 import '../../home/presentation/widgets/movie_card.dart';
 import '../../my_list/data/my_list_store.dart';
@@ -37,7 +38,16 @@ class _DetailsPageState extends State<DetailsPage> {
   @override
   void initState() {
     super.initState();
+    appBarTitle.value = widget.initial?.title;
     _load();
+  }
+
+  @override
+  void dispose() {
+    if (appBarTitle.value == widget.initial?.title) {
+      appBarTitle.value = null;
+    }
+    super.dispose();
   }
 
   Future<void> _load() async {

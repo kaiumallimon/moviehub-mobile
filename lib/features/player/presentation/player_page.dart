@@ -83,13 +83,18 @@ class _PlayerPageState extends State<PlayerPage> {
     _createPlayer(software: false);
     _open(resume: true);
     _saveTimer = Timer.periodic(const Duration(seconds: 5), (_) => _save());
-    ScreenBrightness.instance.application.then((v) {
-      if (mounted) setState(() => _brightness = v);
-    }).catchError((_) {});
+    ScreenBrightness.instance.application
+        .then((v) {
+          if (mounted) setState(() => _brightness = v);
+        })
+        .catchError((_) {});
     VolumeController.instance.showSystemUI = false;
-    VolumeController.instance.getVolume().then((v) {
-      if (mounted) setState(() => _volume = v);
-    }).catchError((_) {});
+    VolumeController.instance
+        .getVolume()
+        .then((v) {
+          if (mounted) setState(() => _volume = v);
+        })
+        .catchError((_) {});
     _scheduleHide();
   }
 
@@ -134,10 +139,14 @@ class _PlayerPageState extends State<PlayerPage> {
 
   Future<void> _open({required bool resume, Duration? startAt}) async {
     await _player.open(Media(_url));
-    final target = startAt ??
+    final target =
+        startAt ??
         (resume
             ? Duration(
-                seconds: sl<MyListStore>().progress(widget.args.postId)?.seconds ?? 0)
+                seconds:
+                    sl<MyListStore>().progress(widget.args.postId)?.seconds ??
+                    0,
+              )
             : Duration.zero);
     if (target > const Duration(seconds: 5)) {
       await _player.stream.duration
@@ -150,7 +159,10 @@ class _PlayerPageState extends State<PlayerPage> {
   void _save() {
     if (_duration.inSeconds > 0) {
       sl<MyListStore>().saveProgress(
-          widget.args.postId, _position.inSeconds, _duration.inSeconds);
+        widget.args.postId,
+        _position.inSeconds,
+        _duration.inSeconds,
+      );
     }
   }
 
@@ -241,54 +253,55 @@ class _PlayerPageState extends State<PlayerPage> {
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: .38),
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: .14),
-              ),
+              border: Border.all(color: Colors.white.withValues(alpha: .14)),
             ),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, color: Colors.white, size: 20),
-              const SizedBox(height: 12),
-              Container(
-                width: 7,
-                height: height,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .18),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Align(
-                  alignment: Alignment.bottomCenter,
-                  child: AnimatedFractionallySizedBox(
-                    duration: const Duration(milliseconds: 120),
-                    heightFactor: value.clamp(0.02, 1.0),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          colors: [Color(0xFFB20710), AppColors.brand],
-                        ),
-                        borderRadius: BorderRadius.circular(999),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.brand.withValues(alpha: .55),
-                            blurRadius: 10,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, color: Colors.white, size: 20),
+                const SizedBox(height: 12),
+                Container(
+                  width: 7,
+                  height: height,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .18),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: AnimatedFractionallySizedBox(
+                      duration: const Duration(milliseconds: 120),
+                      heightFactor: value.clamp(0.02, 1.0),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.bottomCenter,
+                            end: Alignment.topCenter,
+                            colors: [Color(0xFFB20710), AppColors.brand],
                           ),
-                        ],
+                          borderRadius: BorderRadius.circular(999),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.brand.withValues(alpha: .55),
+                              blurRadius: 10,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                '$pct',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                const SizedBox(height: 12),
+                Text(
+                  '$pct',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
           ),
         ),
       ),
@@ -330,210 +343,243 @@ class _PlayerPageState extends State<PlayerPage> {
           _seekBy(d.globalPosition.dx < w / 2 ? -10 : 10);
         },
         onScaleUpdate: _onScaleUpdate,
-        child: Stack(fit: StackFit.expand, children: [
-          Video(
-            controller: _controller,
-            controls: NoVideoControls,
-            fit: _zoomFill ? BoxFit.cover : BoxFit.contain,
-          ),
-          if (_buffering && _playing)
-            const Center(child: AppLoader(radius: 20)),
-          AnimatedOpacity(
-            opacity: _controls ? 1 : 0,
-            duration: const Duration(milliseconds: 250),
-            child: IgnorePointer(
-              ignoring: !_controls,
-              child: Stack(children: [
-                Positioned(
-                  left: 12,
-                  top: 0,
-                  bottom: 0,
-                  child: Center(
-                    child: _sideBar(
-                      icon: Icons.brightness_6,
-                      value: _brightness,
-                      onDelta: _adjustBrightness,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 12,
-                  top: 0,
-                  bottom: 0,
-                  child: Center(
-                    child: _sideBar(
-                      icon: _volume == 0 ? Icons.volume_off : Icons.volume_up,
-                      value: _volume,
-                      onDelta: _adjustVolume,
-                    ),
-                  ),
-                ),
-              ]),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Video(
+              controller: _controller,
+              controls: NoVideoControls,
+              fit: _zoomFill ? BoxFit.cover : BoxFit.contain,
             ),
-          ),
-          if (_zoomLabel != null)
-            Positioned(
-              top: 64,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: .65),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(_zoomLabel!,
+            if (_buffering && _playing)
+              const Center(child: AppLoader(radius: 20)),
+            if (_zoomLabel != null)
+              Positioned(
+                top: 64,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: .65),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      _zoomLabel!,
                       style: const TextStyle(
-                          color: Colors.white, fontWeight: FontWeight.w600)),
-                ),
-              ),
-            ),
-          AnimatedOpacity(
-            opacity: _controls ? 1 : 0,
-            duration: const Duration(milliseconds: 250),
-            child: IgnorePointer(
-              ignoring: !_controls,
-              child: Container(
-                color: Colors.black.withValues(alpha: .35),
-                child: SafeArea(
-                  child: Column(children: [
-                    // Top bar: back, title
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                      child: Row(children: [
-                        IconButton(
-                          onPressed: () => context.pop(),
-                          icon: const Icon(Icons.arrow_back,
-                              color: Colors.white, size: 28),
-                        ),
-                        Expanded(
-                          child: Text(
-                            _title,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 48),
-                      ]),
-                    ),
-                    const Spacer(),
-                    // Center: -10, play/pause, +10
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        _skipButton(-10),
-                        IconButton(
-                          onPressed: () {
-                            _player.playOrPause();
-                            _scheduleHide();
-                          },
-                          icon: Icon(
-                            _playing ? Icons.pause : Icons.play_arrow,
-                            color: Colors.white,
-                            size: 72,
-                          ),
-                        ),
-                        _skipButton(10),
-                      ],
-                    ),
-                    const Spacer(),
-                    // Seek bar + remaining time
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-                      child: Row(children: [
-                        Expanded(
-                          child: SliderTheme(
-                            data: SliderTheme.of(context).copyWith(
-                              trackHeight: 3,
-                              thumbShape: const RoundSliderThumbShape(
-                                  enabledThumbRadius: 9),
-                              overlayShape: const RoundSliderOverlayShape(
-                                  overlayRadius: 16),
-                              activeTrackColor: AppColors.brand,
-                              inactiveTrackColor:
-                                  Colors.white.withValues(alpha: .35),
-                              thumbColor: AppColors.brand,
-                            ),
-                            child: Slider(
-                              value: _duration.inMilliseconds == 0
-                                  ? 0
-                                  : (_position.inMilliseconds /
-                                          _duration.inMilliseconds)
-                                      .clamp(0.0, 1.0),
-                              onChanged: (v) {
-                                setState(() => _position = Duration(
-                                    milliseconds:
-                                        (v * _duration.inMilliseconds)
-                                            .round()));
-                              },
-                              onChangeEnd: (v) {
-                                _player.seek(Duration(
-                                    milliseconds:
-                                        (v * _duration.inMilliseconds)
-                                            .round()));
-                                _scheduleHide();
-                              },
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          _fmt(remaining < Duration.zero
-                              ? Duration.zero
-                              : remaining),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ]),
-                    ),
-                    // Bottom row: Episodes, Audio & Subtitles, Next episode
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          if (widget.args.episodes.length > 1)
-                            _bottomAction(
-                              Icons.layers_outlined,
-                              'Episodes',
-                              _showEpisodes,
-                            ),
-                          _bottomAction(
-                            Icons.subtitles_outlined,
-                            'Audio & Subtitles',
-                            _showTracks,
-                          ),
-                          _bottomAction(
-                            Icons.speed,
-                            'Speed (${_rate == 1.0 ? '1x' : '${_rate}x'})',
-                            _showSpeed,
-                          ),
-                          if (_index + 1 < widget.args.episodes.length)
-                            _bottomAction(
-                              Icons.skip_next,
-                              'Next episode',
-                              () => _playEpisode(_index + 1),
-                            ),
-                        ],
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ]),
+                  ),
+                ),
+              ),
+            AnimatedOpacity(
+              opacity: _controls ? 1 : 0,
+              duration: const Duration(milliseconds: 250),
+              child: IgnorePointer(
+                ignoring: !_controls,
+                child: Container(
+                  color: Colors.black.withValues(alpha: .35),
+                  child: SafeArea(
+                    child: Column(
+                      children: [
+                        // Top bar: back, title
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                          child: Row(
+                            children: [
+                              IconButton(
+                                onPressed: () => context.pop(),
+                                icon: const Icon(
+                                  Icons.arrow_back,
+                                  color: Colors.white,
+                                  size: 28,
+                                ),
+                              ),
+                              Expanded(
+                                child: Text(
+                                  _title,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 48),
+                            ],
+                          ),
+                        ),
+                        const Spacer(),
+                        // Center: -10, play/pause, +10
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            _skipButton(-10),
+                            IconButton(
+                              onPressed: () {
+                                _player.playOrPause();
+                                _scheduleHide();
+                              },
+                              icon: Icon(
+                                _playing ? Icons.pause : Icons.play_arrow,
+                                color: Colors.white,
+                                size: 72,
+                              ),
+                            ),
+                            _skipButton(10),
+                          ],
+                        ),
+                        const Spacer(),
+                        // Seek bar + remaining time
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: SliderTheme(
+                                  data: SliderTheme.of(context).copyWith(
+                                    trackHeight: 3,
+                                    thumbShape: const RoundSliderThumbShape(
+                                      enabledThumbRadius: 9,
+                                    ),
+                                    overlayShape: const RoundSliderOverlayShape(
+                                      overlayRadius: 16,
+                                    ),
+                                    activeTrackColor: AppColors.brand,
+                                    inactiveTrackColor: Colors.white.withValues(
+                                      alpha: .35,
+                                    ),
+                                    thumbColor: AppColors.brand,
+                                  ),
+                                  child: Slider(
+                                    value: _duration.inMilliseconds == 0
+                                        ? 0
+                                        : (_position.inMilliseconds /
+                                                  _duration.inMilliseconds)
+                                              .clamp(0.0, 1.0),
+                                    onChanged: (v) {
+                                      setState(
+                                        () => _position = Duration(
+                                          milliseconds:
+                                              (v * _duration.inMilliseconds)
+                                                  .round(),
+                                        ),
+                                      );
+                                    },
+                                    onChangeEnd: (v) {
+                                      _player.seek(
+                                        Duration(
+                                          milliseconds:
+                                              (v * _duration.inMilliseconds)
+                                                  .round(),
+                                        ),
+                                      );
+                                      _scheduleHide();
+                                    },
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                _fmt(
+                                  remaining < Duration.zero
+                                      ? Duration.zero
+                                      : remaining,
+                                ),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        // Bottom row: Episodes, Audio & Subtitles, Next episode
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              if (widget.args.episodes.length > 1)
+                                _bottomAction(
+                                  Icons.layers_outlined,
+                                  'Episodes',
+                                  _showEpisodes,
+                                ),
+                              _bottomAction(
+                                Icons.subtitles_outlined,
+                                'Audio & Subtitles',
+                                _showTracks,
+                              ),
+                              _bottomAction(
+                                Icons.speed,
+                                'Speed (${_rate == 1.0 ? '1x' : '${_rate}x'})',
+                                _showSpeed,
+                              ),
+                              if (_index + 1 < widget.args.episodes.length)
+                                _bottomAction(
+                                  Icons.skip_next,
+                                  'Next episode',
+                                  () => _playEpisode(_index + 1),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-        ]),
+            AnimatedOpacity(
+              opacity: _controls ? 1 : 0,
+              duration: const Duration(milliseconds: 250),
+              child: IgnorePointer(
+                ignoring: !_controls,
+                child: Stack(
+                  children: [
+                    Positioned(
+                      left: 12,
+                      top: 0,
+                      bottom: 0,
+                      child: Center(
+                        child: _sideBar(
+                          icon: Icons.brightness_6,
+                          value: _brightness,
+                          onDelta: _adjustBrightness,
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      right: 12,
+                      top: 0,
+                      bottom: 0,
+                      child: Center(
+                        child: _sideBar(
+                          icon: _volume == 0
+                              ? Icons.volume_off
+                              : Icons.volume_up,
+                          value: _volume,
+                          onDelta: _adjustVolume,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -555,18 +601,58 @@ class _PlayerPageState extends State<PlayerPage> {
       borderRadius: BorderRadius.circular(8),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, color: Colors.white, size: 24),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: Colors.white, size: 24),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
-        ]),
+            AnimatedOpacity(
+              opacity: _controls ? 1 : 0,
+              duration: const Duration(milliseconds: 250),
+              child: IgnorePointer(
+                ignoring: !_controls,
+                child: Stack(
+                  children: [
+                    Positioned(
+                      left: 12,
+                      top: 0,
+                      bottom: 0,
+                      child: Center(
+                        child: _sideBar(
+                          icon: Icons.brightness_6,
+                          value: _brightness,
+                          onDelta: _adjustBrightness,
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      right: 12,
+                      top: 0,
+                      bottom: 0,
+                      child: Center(
+                        child: _sideBar(
+                          icon: _volume == 0
+                              ? Icons.volume_off
+                              : Icons.volume_up,
+                          value: _volume,
+                          onDelta: _adjustVolume,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -582,8 +668,10 @@ class _PlayerPageState extends State<PlayerPage> {
         shrinkWrap: true,
         itemCount: widget.args.episodes.length,
         itemBuilder: (_, i) => ListTile(
-          leading: Text('${i + 1}',
-              style: const TextStyle(color: AppColors.textSecondary)),
+          leading: Text(
+            '${i + 1}',
+            style: const TextStyle(color: AppColors.textSecondary),
+          ),
           title: Text(
             widget.args.episodes[i].title,
             maxLines: 1,
@@ -616,95 +704,127 @@ class _PlayerPageState extends State<PlayerPage> {
       builder: (_) => StatefulBuilder(
         builder: (_, setSheet) => Padding(
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('Playback speed',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 12),
-            Text(
-              _rate == 1.0 ? 'Normal' : '${_rate}x',
-              style: const TextStyle(
-                fontSize: 34,
-                fontWeight: FontWeight.w800,
-                color: AppColors.brand,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Playback speed',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
               ),
-            ),
-            const SizedBox(height: 8),
-            SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                trackHeight: 4,
-                thumbShape:
-                    const RoundSliderThumbShape(enabledThumbRadius: 11),
-                overlayShape:
-                    const RoundSliderOverlayShape(overlayRadius: 20),
-                activeTrackColor: AppColors.brand,
-                inactiveTrackColor: Colors.white.withValues(alpha: .25),
-                thumbColor: AppColors.brand,
-                tickMarkShape: const RoundSliderTickMarkShape(
-                    tickMarkRadius: 3),
-                activeTickMarkColor: Colors.white,
-                inactiveTickMarkColor: Colors.white54,
+              const SizedBox(height: 12),
+              Text(
+                _rate == 1.0 ? 'Normal' : '${_rate}x',
+                style: const TextStyle(
+                  fontSize: 34,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.brand,
+                ),
               ),
-              child: Slider(
-                value: _rate,
-                min: speeds.first,
-                max: speeds.last,
-                divisions: speeds.length - 1,
-                onChanged: (v) {
-                  setSheet(() {});
-                  setState(() => _rate = v);
-                  _player.setRate(v);
-                },
-              ),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (final s in speeds)
-                  Text(
-                    s == 1.0 ? '1x' : '${s}x',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight:
-                          _rate == s ? FontWeight.w800 : FontWeight.w500,
-                      color: _rate == s
-                          ? Colors.white
-                          : AppColors.textSecondary,
-                    ),
+              const SizedBox(height: 8),
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 4,
+                  thumbShape: const RoundSliderThumbShape(
+                    enabledThumbRadius: 11,
                   ),
-              ],
-            ),
-          ]),
+                  overlayShape: const RoundSliderOverlayShape(
+                    overlayRadius: 20,
+                  ),
+                  activeTrackColor: AppColors.brand,
+                  inactiveTrackColor: Colors.white.withValues(alpha: .25),
+                  thumbColor: AppColors.brand,
+                  tickMarkShape: const RoundSliderTickMarkShape(
+                    tickMarkRadius: 3,
+                  ),
+                  activeTickMarkColor: Colors.white,
+                  inactiveTickMarkColor: Colors.white54,
+                ),
+                child: Slider(
+                  value: _rate,
+                  min: speeds.first,
+                  max: speeds.last,
+                  divisions: speeds.length - 1,
+                  onChanged: (v) {
+                    setSheet(() {});
+                    setState(() => _rate = v);
+                    _player.setRate(v);
+                  },
+                ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (final s in speeds)
+                    Text(
+                      s == 1.0 ? '1x' : '${s}x',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: _rate == s
+                            ? FontWeight.w800
+                            : FontWeight.w500,
+                        color: _rate == s
+                            ? Colors.white
+                            : AppColors.textSecondary,
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     ).whenComplete(_scheduleHide);
   }
 
   static const _languages = {
-    'hin': 'Hindi', 'hi': 'Hindi',
-    'eng': 'English', 'en': 'English',
-    'ben': 'Bengali', 'bn': 'Bengali',
-    'tam': 'Tamil', 'ta': 'Tamil',
-    'tel': 'Telugu', 'te': 'Telugu',
-    'mal': 'Malayalam', 'ml': 'Malayalam',
-    'kan': 'Kannada', 'kn': 'Kannada',
-    'mar': 'Marathi', 'mr': 'Marathi',
-    'pan': 'Punjabi', 'pa': 'Punjabi',
-    'urd': 'Urdu', 'ur': 'Urdu',
-    'kor': 'Korean', 'ko': 'Korean',
-    'jpn': 'Japanese', 'ja': 'Japanese',
-    'spa': 'Spanish', 'es': 'Spanish',
-    'fra': 'French', 'fr': 'French',
-    'deu': 'German', 'ger': 'German', 'de': 'German',
-    'ara': 'Arabic', 'ar': 'Arabic',
-    'zho': 'Chinese', 'chi': 'Chinese', 'zh': 'Chinese',
-    'rus': 'Russian', 'ru': 'Russian',
-    'ita': 'Italian', 'it': 'Italian',
-    'por': 'Portuguese', 'pt': 'Portuguese',
+    'hin': 'Hindi',
+    'hi': 'Hindi',
+    'eng': 'English',
+    'en': 'English',
+    'ben': 'Bengali',
+    'bn': 'Bengali',
+    'tam': 'Tamil',
+    'ta': 'Tamil',
+    'tel': 'Telugu',
+    'te': 'Telugu',
+    'mal': 'Malayalam',
+    'ml': 'Malayalam',
+    'kan': 'Kannada',
+    'kn': 'Kannada',
+    'mar': 'Marathi',
+    'mr': 'Marathi',
+    'pan': 'Punjabi',
+    'pa': 'Punjabi',
+    'urd': 'Urdu',
+    'ur': 'Urdu',
+    'kor': 'Korean',
+    'ko': 'Korean',
+    'jpn': 'Japanese',
+    'ja': 'Japanese',
+    'spa': 'Spanish',
+    'es': 'Spanish',
+    'fra': 'French',
+    'fr': 'French',
+    'deu': 'German',
+    'ger': 'German',
+    'de': 'German',
+    'ara': 'Arabic',
+    'ar': 'Arabic',
+    'zho': 'Chinese',
+    'chi': 'Chinese',
+    'zh': 'Chinese',
+    'rus': 'Russian',
+    'ru': 'Russian',
+    'ita': 'Italian',
+    'it': 'Italian',
+    'por': 'Portuguese',
+    'pt': 'Portuguese',
   };
 
   String _trackLabel(String? title, String? language, String fallback) {
     final lang = language?.toLowerCase().trim();
-    var base = _languages[lang] ??
+    var base =
+        _languages[lang] ??
         (lang != null && lang.isNotEmpty && lang != 'und'
             ? lang.toUpperCase()
             : null);
@@ -735,92 +855,152 @@ class _PlayerPageState extends State<PlayerPage> {
       builder: (_) => StatefulBuilder(
         builder: (_, setSheet) => Padding(
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('Audio',
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Audio',
                       style: TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 8),
-                  if (audios.isEmpty)
-                    const Text('No audio tracks',
-                        style: TextStyle(color: AppColors.textSecondary)),
-                  for (var i = 0; i < audios.length; i++)
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    if (audios.isEmpty)
+                      const Text(
+                        'No audio tracks',
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                    for (var i = 0; i < audios.length; i++)
+                      _trackTile(
+                        _trackLabel(
+                          audios[i].title,
+                          audios[i].language,
+                          'Audio ${i + 1}',
+                        ),
+                        selected: _track.audio.id == audios[i].id,
+                        onTap: () {
+                          _player.setAudioTrack(audios[i]);
+                          setSheet(() {});
+                        },
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 32),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Subtitles',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     _trackTile(
-                      _trackLabel(
-                          audios[i].title, audios[i].language, 'Audio ${i + 1}'),
-                      selected: _track.audio.id == audios[i].id,
+                      'Off',
+                      selected: _track.subtitle.id == 'no',
                       onTap: () {
-                        _player.setAudioTrack(audios[i]);
+                        _player.setSubtitleTrack(SubtitleTrack.no());
                         setSheet(() {});
                       },
                     ),
-                ],
+                    for (var i = 0; i < subtitles.length; i++)
+                      _trackTile(
+                        _trackLabel(
+                          subtitles[i].title,
+                          subtitles[i].language,
+                          'Subtitle ${i + 1}',
+                        ),
+                        selected: _track.subtitle.id == subtitles[i].id,
+                        onTap: () {
+                          _player.setSubtitleTrack(subtitles[i]);
+                          setSheet(() {});
+                        },
+                      ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 32),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('Subtitles',
-                      style: TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 8),
-                  _trackTile(
-                    'Off',
-                    selected: _track.subtitle.id == 'no',
-                    onTap: () {
-                      _player.setSubtitleTrack(SubtitleTrack.no());
-                      setSheet(() {});
-                    },
-                  ),
-                  for (var i = 0; i < subtitles.length; i++)
-                    _trackTile(
-                      _trackLabel(subtitles[i].title, subtitles[i].language,
-                          'Subtitle ${i + 1}'),
-                      selected: _track.subtitle.id == subtitles[i].id,
-                      onTap: () {
-                        _player.setSubtitleTrack(subtitles[i]);
-                        setSheet(() {});
-                      },
-                    ),
-                ],
-              ),
-            ),
-          ]),
+            ],
+          ),
         ),
       ),
     ).whenComplete(_scheduleHide);
   }
 
-  Widget _trackTile(String label,
-      {required bool selected, required VoidCallback onTap}) {
+  Widget _trackTile(
+    String label, {
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-        child: Row(children: [
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-                color: selected ? Colors.white : AppColors.textSecondary,
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                  color: selected ? Colors.white : AppColors.textSecondary,
+                ),
               ),
             ),
-          ),
-          if (selected)
-            const Icon(Icons.check, color: AppColors.brand, size: 20),
-        ]),
+            if (selected)
+              const Icon(Icons.check, color: AppColors.brand, size: 20),
+            AnimatedOpacity(
+              opacity: _controls ? 1 : 0,
+              duration: const Duration(milliseconds: 250),
+              child: IgnorePointer(
+                ignoring: !_controls,
+                child: Stack(
+                  children: [
+                    Positioned(
+                      left: 12,
+                      top: 0,
+                      bottom: 0,
+                      child: Center(
+                        child: _sideBar(
+                          icon: Icons.brightness_6,
+                          value: _brightness,
+                          onDelta: _adjustBrightness,
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      right: 12,
+                      top: 0,
+                      bottom: 0,
+                      child: Center(
+                        child: _sideBar(
+                          icon: _volume == 0
+                              ? Icons.volume_off
+                              : Icons.volume_up,
+                          value: _volume,
+                          onDelta: _adjustVolume,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
-
 }

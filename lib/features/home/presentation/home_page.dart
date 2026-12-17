@@ -188,8 +188,8 @@ class _HomePageState extends State<HomePage> {
                       () => setState(() => _filter =
                           _filter == 'series' ? null : 'series'),
                       radius: const BorderRadius.only(
-                          topLeft: Radius.circular(999),
-                          bottomLeft: Radius.circular(999),
+                          topLeft: Radius.circular(24),
+                          bottomLeft: Radius.circular(24),
                           topRight: Radius.circular(14),
                           bottomRight: Radius.circular(14))),
                   _chip('Movies', _filter == 'singleVideo',
@@ -202,8 +202,8 @@ class _HomePageState extends State<HomePage> {
                       () => context.go('/categories'),
                       trailing: Icons.keyboard_arrow_down,
                       radius: const BorderRadius.only(
-                          topRight: Radius.circular(999),
-                          bottomRight: Radius.circular(999),
+                          topRight: Radius.circular(24),
+                          bottomRight: Radius.circular(24),
                           topLeft: Radius.circular(14),
                           bottomLeft: Radius.circular(14))),
                 ],
@@ -370,7 +370,7 @@ class _HomePageState extends State<HomePage> {
                                               : Colors.white
                                                   .withValues(alpha: .35),
                                       borderRadius:
-                                          BorderRadius.circular(999),
+                                          BorderRadius.circular(24),
                                     ),
                                   ),
                               ]),

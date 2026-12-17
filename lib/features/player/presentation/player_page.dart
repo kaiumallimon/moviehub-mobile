@@ -183,10 +183,13 @@ class _PlayerPageState extends State<PlayerPage> {
   }
 
   void _save() {
-    if (_duration.inSeconds > 0) {
+    if (_duration.inSeconds <= 0) return;
+    try {
       sl<MyListStore>().saveProgress(
           widget.args.postId, _position.inSeconds, _duration.inSeconds,
           episodeKey: _url);
+    } catch (_) {
+      // Progress saving must never break playback or the UI.
     }
   }
 

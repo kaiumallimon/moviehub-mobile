@@ -168,27 +168,9 @@ class _SearchPageState extends State<SearchPage> {
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 120, 20, 0),
           sliver: SliverList.list(children: [
-            Row(children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: AppColors.brand,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Text(
-                'EXPLORE & DISCOVER',
-                style: TextStyle(
-                  color: AppColors.brand,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 2,
-                ),
-              ),
-              const Spacer(),
-              Container(
+            Align(
+              alignment: Alignment.centerRight,
+              child: Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -203,23 +185,8 @@ class _SearchPageState extends State<SearchPage> {
                       color: AppColors.textSecondary, fontSize: 11),
                 ),
               ),
-            ]),
-            const SizedBox(height: 6),
-            const Text(
-              'Search Catalog',
-              style: TextStyle(
-                fontFamily: 'BricolageGrotesque',
-                fontSize: 34,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-              ),
             ),
-            const SizedBox(height: 4),
-            const Text(
-              'Instant search across the full Circle FTP library.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
-            ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 12),
             TextField(
               controller: _controller,
               onChanged: _setQuery,

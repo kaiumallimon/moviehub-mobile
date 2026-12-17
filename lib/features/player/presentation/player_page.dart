@@ -63,6 +63,9 @@ class _PlayerPageState extends State<PlayerPage> {
   String? _zoomLabel;
   Timer? _zoomTimer;
   final List<StreamSubscription<dynamic>> _subs = [];
+  bool _disposed = false;
+  bool _loadFailed = false;
+  Timer? _loadTimer;
 
   String get _url => widget.args.episodes.isNotEmpty
       ? widget.args.episodes[_index].link
@@ -122,6 +125,7 @@ class _PlayerPageState extends State<PlayerPage> {
         if (mounted) setState(() => _track = v);
       }),
       _player.stream.error.listen((e) {
+        if (_disposed || !mounted) return;
         if (!_softwareFallback) {
           _softwareFallback = true;
           final pos = _position;
@@ -134,17 +138,26 @@ class _PlayerPageState extends State<PlayerPage> {
   }
 
   Future<void> _open({required bool resume, Duration? startAt}) async {
-    await _player.open(Media(_url));
-    final target = startAt ??
-        (resume
-            ? Duration(
-                seconds: sl<MyListStore>().progress(widget.args.postId)?.seconds ?? 0)
-            : Duration.zero);
-    if (target > const Duration(seconds: 5)) {
-      await _player.stream.duration
-          .firstWhere((d) => d > Duration.zero)
-          .timeout(const Duration(seconds: 20), onTimeout: () => Duration.zero);
-      await _player.seek(target);
+    if (_disposed) return;
+    if (mounted) setState(() => _loadFailed = false);
+    final saved =
+        resume ? sl<MyListStore>().progress(widget.args.postId) : null;
+    var target = startAt ??
+        (saved != null ? Duration(seconds: saved.seconds) : Duration.zero);
+    if (saved != null && saved.total > 0 && saved.seconds >= saved.total - 10) {
+      target = Duration.zero;
+    }
+    if (target <= const Duration(seconds: 5)) target = Duration.zero;
+    _loadTimer?.cancel();
+    _loadTimer = Timer(const Duration(seconds: 25), () {
+      if (!_disposed && mounted && _duration == Duration.zero) {
+        setState(() => _loadFailed = true);
+      }
+    });
+    try {
+      await _player.open(Media(_url, start: target));
+    } catch (_) {
+      if (!_disposed && mounted) setState(() => _loadFailed = true);
     }
   }
 
@@ -157,9 +170,6 @@ class _PlayerPageState extends State<PlayerPage> {
 
   void _scheduleHide() {
     _hideTimer?.cancel();
-    _gestureTimer?.cancel();
-    _zoomTimer?.cancel();
-    ScreenBrightness.instance.resetApplicationScreenBrightness();
     _hideTimer = Timer(const Duration(seconds: 3), () {
       if (mounted && _playing) setState(() => _controls = false);
     });
@@ -182,8 +192,8 @@ class _PlayerPageState extends State<PlayerPage> {
       _position = Duration.zero;
       _controls = true;
     });
-    await _player.open(Media(_url));
-    _scheduleHide();
+    await _open(resume: false);
+    if (!_disposed) _scheduleHide();
   }
 
   void _showGesture(String kind) {
@@ -243,15 +253,17 @@ class _PlayerPageState extends State<PlayerPage> {
 
   @override
   void dispose() {
+    _disposed = true;
     _save();
     _hideTimer?.cancel();
     _gestureTimer?.cancel();
     _zoomTimer?.cancel();
-    ScreenBrightness.instance.resetApplicationScreenBrightness();
+    _loadTimer?.cancel();
     _saveTimer?.cancel();
     for (final s in _subs) {
       s.cancel();
     }
+    ScreenBrightness.instance.resetApplicationScreenBrightness();
     _player.dispose();
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -276,7 +288,30 @@ class _PlayerPageState extends State<PlayerPage> {
             controls: NoVideoControls,
             fit: _zoomFill ? BoxFit.cover : BoxFit.contain,
           ),
-          if (_buffering && _playing)
+          if (_loadFailed)
+            Center(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.wifi_off, color: Colors.white, size: 44),
+                const SizedBox(height: 12),
+                const Text('Could not load this video',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700)),
+                const SizedBox(height: 6),
+                const Text('Check your connection and try again',
+                    style: TextStyle(color: AppColors.textSecondary)),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: () => _open(resume: true),
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Retry'),
+                  style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.brand),
+                ),
+              ]),
+            )
+          else if (_buffering && _playing)
             const Center(child: AppLoader(radius: 20)),
           if (_gestureKind != null)
             Center(

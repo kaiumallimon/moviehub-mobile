@@ -51,6 +51,58 @@ class _HomePageState extends State<HomePage> {
     if (parse(data['mostVisitedPosts']).isNotEmpty) sections['Most Visited'] = parse(data['mostVisitedPosts']);
     return sections;
   }
+  Widget _rowCard(MoviePost post) {
+    return GestureDetector(
+      onTap: () => context.push('/details/${post.idInt}', extra: post),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: SizedBox(
+          width: 170,
+          height: 96,
+          child: Stack(fit: StackFit.expand, children: [
+            if (post.backdrop != null || post.poster != null)
+              CachedNetworkImage(
+                imageUrl: post.backdrop ?? post.poster!,
+                fit: BoxFit.cover,
+                placeholder: (_, __) =>
+                    Container(color: AppColors.surfaceElevated),
+                errorWidget: (_, __, ___) =>
+                    Container(color: AppColors.surfaceElevated),
+              )
+            else
+              Container(color: AppColors.surfaceElevated),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Colors.transparent, Color(0x990A0B10)],
+                  stops: [0.55, 1.0],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+              ),
+            ),
+            Positioned(
+              left: 8,
+              top: 8,
+              child: Image.asset('assets/icon_lg.png',
+                  height: 16, width: 16, fit: BoxFit.contain),
+            ),
+            Positioned(
+              left: 8,
+              right: 8,
+              bottom: 6,
+              child: Text(post.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.w700)),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
   Widget _chip(String label, bool selected, VoidCallback onTap,
       {IconData? trailing}) {
     return Padding(
@@ -213,11 +265,13 @@ class _HomePageState extends State<HomePage> {
                                           blurRadius: 16)
                                     ])),
                           ),
-                          if (hero.year != null || hero.type != null) ...[
+                          if ([hero.year, hero.type, hero.quality, hero.watchTime]
+                              .any((e) => e != null && e.isNotEmpty)) ...[
                             const SizedBox(height: 8),
                             Text(
-                                [hero.year, hero.type]
+                                [hero.year, hero.type, hero.quality, hero.watchTime]
                                     .whereType<String>()
+                                    .where((e) => e.isNotEmpty)
                                     .join('  •  '),
                                 style: const TextStyle(
                                     fontSize: 13,
@@ -315,17 +369,21 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
             for (final section in sections.entries) ...[
-              Padding(padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-                  child: Text(section.key, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+              Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+                  child: Text(section.key,
+                      style: GoogleFonts.bricolageGrotesque(
+                          fontSize: 19, fontWeight: FontWeight.w700))),
               SizedBox(
-                height: 165,
+                height: 96,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   itemCount: section.value.length,
                   itemBuilder: (_, i) => Padding(
-                    padding: EdgeInsets.only(right: i == section.value.length - 1 ? 0 : 8),
-                    child: MovieCard(post: section.value[i], onTap: () => context.push('/details/${section.value[i].idInt}', extra: section.value[i])),
+                    padding: EdgeInsets.only(
+                        right: i == section.value.length - 1 ? 0 : 8),
+                    child: _rowCard(section.value[i]),
                   ),
                 ),
               ),

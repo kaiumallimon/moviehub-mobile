@@ -133,6 +133,7 @@ class _PlayerPageState extends State<PlayerPage> {
           final pos = _position;
           _player.dispose();
           _createPlayer(software: true);
+          if (mounted) setState(() {});
           _open(resume: false, startAt: pos);
         }
       }),
@@ -151,10 +152,15 @@ class _PlayerPageState extends State<PlayerPage> {
               )
             : Duration.zero);
     if (target > const Duration(seconds: 5)) {
-      await _player.stream.duration
+      final duration = await _player.stream.duration
           .firstWhere((d) => d > Duration.zero)
           .timeout(const Duration(seconds: 20), onTimeout: () => Duration.zero);
-      await _player.seek(target);
+      if (!mounted || duration == Duration.zero) return;
+      // Never seek to/past the end; restart instead.
+      final clamped = target >= duration - const Duration(seconds: 10)
+          ? Duration.zero
+          : target;
+      if (clamped > Duration.zero) await _player.seek(clamped);
     }
   }
 
@@ -170,9 +176,6 @@ class _PlayerPageState extends State<PlayerPage> {
 
   void _scheduleHide() {
     _hideTimer?.cancel();
-    _zoomTimer?.cancel();
-    _seekTimer?.cancel();
-    ScreenBrightness.instance.resetApplicationScreenBrightness();
     _hideTimer = Timer(const Duration(seconds: 3), () {
       if (mounted && _playing) setState(() => _controls = false);
     });
@@ -331,6 +334,7 @@ class _PlayerPageState extends State<PlayerPage> {
     _save();
     _hideTimer?.cancel();
     _zoomTimer?.cancel();
+    _seekTimer?.cancel();
     ScreenBrightness.instance.resetApplicationScreenBrightness();
     _saveTimer?.cancel();
     for (final s in _subs) {

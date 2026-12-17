@@ -139,6 +139,10 @@ class DownloadService {
       progressBar: true,
       groupNotificationId: 'moviehub-downloads',
     );
+    // Allow several downloads at once instead of one-by-one queueing.
+    await downloader.configure(
+      globalConfig: (Config.holdingQueue, (3, 3, 3)),
+    );
     downloader.updates.listen(_onUpdate);
     try {
       await downloader.start();

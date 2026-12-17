@@ -194,6 +194,8 @@ class _DetailsPageState extends State<DetailsPage> {
       post.type == 'series' || (_details?.seasons.isNotEmpty ?? false);
 
   void _play(MoviePost post, {int index = 0}) {
+    debugPrint(
+        'DETAILS play index=$index episodes=${_currentEpisodes.length}');
     if (_currentEpisodes.isEmpty ||
         _currentEpisodes[index].link.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(

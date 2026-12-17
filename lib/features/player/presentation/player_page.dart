@@ -82,8 +82,12 @@ class _PlayerPageState extends State<PlayerPage> {
       DeviceOrientation.landscapeRight,
     ]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    debugPrint('PLAYER initState');
     _createPlayer(software: false);
-    _open(resume: true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      debugPrint('PLAYER post frame');
+      _open(resume: true);
+    });
     _saveTimer = Timer.periodic(const Duration(seconds: 5), (_) => _save());
     ScreenBrightness.instance.application
         .then((v) {

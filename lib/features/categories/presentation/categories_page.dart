@@ -38,26 +38,44 @@ class _CategoriesPageState extends State<CategoriesPage> {
           backgroundColor: AppColors.surfaceElevated,
           displacement: 90,
           onRefresh: () async { setState(() => _future = _load()); await _future; },
-          child: GridView.builder(
+          child: ListView.builder(
             padding: const EdgeInsets.fromLTRB(20, 110, 20, 120),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: 1.9),
-            itemCount: cats.length,
-            itemBuilder: (_, i) => Material(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () => context.push('/category/${cats[i].id}?name=${Uri.encodeComponent(cats[i].name)}'),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-                    Text(cats[i].name, maxLines: 2, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                  ]),
-                ),
-              ),
-            ),
+            itemCount: (cats.length / 2).ceil(),
+            itemBuilder: (_, row) {
+              final left = row * 2;
+              final right = left + 1;
+              final wideFirst = row % 2 == 0;
+              Widget tile(int i, int flex) => Expanded(
+                    flex: flex,
+                    child: SizedBox(
+                      height: 92,
+                      child: Material(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(14),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: () => context.push('/category/${cats[i].id}?name=${Uri.encodeComponent(cats[i].name)}'),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(cats[i].name, maxLines: 2, overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(children: [
+                  tile(left, wideFirst ? 3 : 2),
+                  const SizedBox(width: 12),
+                  if (right < cats.length) tile(right, wideFirst ? 2 : 3) else const Expanded(flex: 2, child: SizedBox()),
+                ]),
+              );
+            },
           ),
         );
       },

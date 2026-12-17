@@ -24,6 +24,86 @@ class _AppShellState extends State<AppShell> {
     (FluentIcons.search_24_regular, FluentIcons.search_24_filled, 'Search'),
     (FluentIcons.bookmark_24_regular, FluentIcons.bookmark_24_filled, 'My List'),
   ];
+  Future<void> _showLibraryMenu(BuildContext context) async {
+    final kind = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .25),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'Library Options',
+                style: TextStyle(
+                  fontFamily: 'BricolageGrotesque',
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 12),
+              _menuTile(
+                sheetContext,
+                icon: FluentIcons.history_24_regular,
+                label: 'Clear Continue Watching',
+                value: 'history',
+              ),
+              _menuTile(
+                sheetContext,
+                icon: FluentIcons.bookmark_24_regular,
+                label: 'Clear Saved Watchlist',
+                value: 'watchlist',
+              ),
+              _menuTile(
+                sheetContext,
+                icon: FluentIcons.delete_24_regular,
+                label: 'Wipe All Library Data',
+                value: 'all',
+                destructive: true,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (kind != null && context.mounted) {
+      await _clearLibrary(context, kind);
+    }
+  }
+
+  Widget _menuTile(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required String value,
+    bool destructive = false,
+  }) {
+    final color = destructive ? AppColors.brand : AppColors.textPrimary;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon, color: color),
+      title: Text(label, style: TextStyle(color: color)),
+      onTap: () => Navigator.pop(context, value),
+    );
+  }
+
   Future<void> _clearLibrary(BuildContext context, String kind) async {
     final store = sl<MyListStore>();
     final title = switch (kind) {
@@ -105,49 +185,10 @@ class _AppShellState extends State<AppShell> {
               ]
             : (navigationShell.currentIndex == 3 && !isNested)
                 ? [
-                    PopupMenuButton<String>(
-                      color: AppColors.surfaceElevated,
-                      padding: EdgeInsets.zero,
-                      child: ClipOval(
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                          child: Container(
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              color:
-                                  AppColors.surface.withValues(alpha: .76),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color:
-                                    Colors.white.withValues(alpha: .07),
-                              ),
-                            ),
-                            child: const Icon(
-                              FluentIcons.more_horizontal_24_regular,
-                              size: 18,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                        ),
-                      ),
-                      onSelected: (v) => _clearLibrary(context, v),
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(
-                          value: 'history',
-                          child: Text('Clear Continue Watching'),
-                        ),
-                        PopupMenuItem(
-                          value: 'watchlist',
-                          child: Text('Clear Saved Watchlist'),
-                        ),
-                        PopupMenuItem(
-                          value: 'all',
-                          child: Text('Wipe All Library Data'),
-                        ),
-                      ],
+                    _AppBarAction(
+                      icon: FluentIcons.more_horizontal_24_regular,
+                      onTap: () => _showLibraryMenu(context),
                     ),
-                  ]
                 : const [],
         onBack: (isNested || (navigationShell.currentIndex != 0 && _returnBranch != null && _returnBranch != navigationShell.currentIndex))
             ? () {

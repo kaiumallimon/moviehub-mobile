@@ -52,7 +52,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                         Padding(
                           padding: const EdgeInsets.only(bottom: 12),
                           child: SizedBox(
-                            height: const [168.0, 118.0, 146.0, 106.0, 158.0, 130.0][(i ~/ 2) % 6],
+                            height: const [168.0, 118.0, 118.0, 168.0, 146.0, 106.0, 106.0, 146.0, 158.0, 130.0, 130.0, 158.0][i % 12],
                             width: double.infinity,
                             child: Material(
                               color: AppColors.surface,

@@ -50,8 +50,6 @@ dependencies:
   equatable: ^3.0.0
   lucide_icons_flutter: ^4.0.5
   fluentui_system_icons: ^1.1.273
-  google_fonts: ^9.0.0
-
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -1,4 +1,5 @@
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+import '../../../core/network/circle_ftp_service.dart';
 import '../../home/data/movie_post.dart';
 
 /// Local My List + watch progress, Hive-backed.
@@ -32,7 +33,8 @@ class MyListStore {
 
   List<MoviePost> all() => [
         for (final key in _box.keys)
-          if (key.toString().startsWith('post_'))
+          if (key.toString().startsWith('post_') &&
+              isValidVideoContent(_box.get(key)))
             MoviePost.fromJson(Map<String, dynamic>.from(_box.get(key) as Map)),
       ];
 

@@ -19,7 +19,7 @@ class _HomePageState extends State<HomePage> {
   }
   Future<List<MoviePost>> _load() async {
     final data = await sl<CircleFtpService>().homePosts();
-    final list = data is List ? data : (data is Map ? (data['data'] ?? data['posts'] ?? []) : []);
+    final list = data is List ? data : (data is Map ? (data['latestPost'] ?? data['data'] ?? data['posts'] ?? []) : []);
     return [for (final e in list as List) if (e is Map) MoviePost.fromJson(Map<String, dynamic>.from(e))];
   }
   @override

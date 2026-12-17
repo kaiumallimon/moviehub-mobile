@@ -17,9 +17,9 @@ class MoviePost {
     }
     return MoviePost(
       id: j['id'] ?? j['_id'] ?? '',
-      title: (j['title'] ?? j['name'] ?? 'Untitled').toString(),
-      poster: img(j['poster'] ?? j['thumbnail'] ?? j['image'] ?? j['posterUrl']),
-      backdrop: img(j['backdrop'] ?? j['banner'] ?? j['cover'] ?? j['backdropUrl']),
+      title: (j['name'] ?? j['title'] ?? 'Untitled').toString(),
+      poster: img(j['imageSm'] ?? j['poster'] ?? j['thumbnail'] ?? j['image']),
+      backdrop: img(j['image'] ?? j['backdrop'] ?? j['banner']),
       year: j['year']?.toString() ?? j['releaseYear']?.toString(),
       rating: j['rating']?.toString() ?? j['imdbRating']?.toString(),
       type: j['type']?.toString() ?? j['contentType']?.toString(),

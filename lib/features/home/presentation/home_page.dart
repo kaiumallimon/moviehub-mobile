@@ -235,6 +235,24 @@ class _HomePageState extends State<HomePage> {
                                 height: double.infinity,
                                 fit: BoxFit.cover),
                       ),
+                      // Inner bottom fade only, behind title/buttons —
+                      // does not blend into the page background.
+                      const Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        height: 240,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [Colors.transparent, Color(0xBF000000)],
+                              stops: [0.0, 1.0],
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                            ),
+                          ),
+                        ),
+                      ),
                       Positioned(
                         left: 14,
                         top: 14,

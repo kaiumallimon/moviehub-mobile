@@ -71,10 +71,9 @@ class _AppShellState extends State<AppShell> {
                     border: Border.all(color: Colors.white.withValues(alpha: .14)),
                   ),
                   child: LayoutBuilder(builder: (context, constraints) {
-                    final visible = [
-                      for (var i = 0; i < _items.length; i++)
-                        if (i != 2 && (!isNested || i != navigationShell.currentIndex)) i,
-                    ];
+                    // Default behavior: all pill tabs always stay,
+                    // including the parent tab on nested routes.
+                    const visible = [0, 1, 3];
                     final count = visible.length;
                     final itemWidth = constraints.maxWidth / count;
                     final active = visible.indexOf(navigationShell.currentIndex);
@@ -92,8 +91,17 @@ class _AppShellState extends State<AppShell> {
                         for (final i in visible)
                           Expanded(child: _NavItem(icon: _items[i].$1, selectedIcon: _items[i].$2, label: _items[i].$3, selected: i == navigationShell.currentIndex,
                               onTap: () {
+                                if (i == navigationShell.currentIndex) {
+                                  // Default: tapping the active tab pops
+                                  // back to that branch's root.
+                                  setState(() => _returnBranch = null);
+                                  navigationShell.goBranch(i,
+                                      initialLocation: true);
+                                  return;
+                                }
                                 if (isNested) {
-                                  setState(() => _returnBranch = navigationShell.currentIndex);
+                                  setState(() => _returnBranch =
+                                      navigationShell.currentIndex);
                                 }
                                 navigationShell.goBranch(i);
                               })),

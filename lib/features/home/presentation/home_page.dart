@@ -31,11 +31,20 @@ class _HomePageState extends State<HomePage> {
   }
   Future<Map<String, List<MoviePost>>> _load() async {
     final data = await sl<CircleFtpService>().homeSections();
-    return {
-      for (final e in data.entries)
-        if (e.value is List)
-          e.key: [for (final item in e.value as List) if (item is Map) MoviePost.fromJson(Map<String, dynamic>.from(item))],
-    }..removeWhere((_, v) => v.isEmpty);
+    List<MoviePost> parse(dynamic v) => v is List
+        ? [for (final item in v) if (item is Map) MoviePost.fromJson(Map<String, dynamic>.from(item))]
+        : [];
+    final sections = <String, List<MoviePost>>{};
+    if (parse(data['latestPost']).isNotEmpty) sections['Latest'] = parse(data['latestPost']);
+    for (final sec in (data['categoryPosts'] as List? ?? [])) {
+      if (sec is Map) {
+        final posts = parse(sec['posts'] ?? sec['data'] ?? sec['items']);
+        final name = sec['name']?.toString() ?? 'Category';
+        if (posts.isNotEmpty) sections[name] = posts;
+      }
+    }
+    if (parse(data['mostVisitedPosts']).isNotEmpty) sections['Most Visited'] = parse(data['mostVisitedPosts']);
+    return sections;
   }
   @override
   Widget build(BuildContext context) {
@@ -135,7 +144,7 @@ class _HomePageState extends State<HomePage> {
             ),
             for (final section in sections.entries) ...[
               Padding(padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-                  child: Text(_sectionTitle(section.key), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+                  child: Text(section.key, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
               SizedBox(
                 height: 165,
                 child: ListView.builder(
@@ -157,7 +166,3 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-String _sectionTitle(String key) {
-  final spaced = key.replaceAllMapped(RegExp(r'([a-z])([A-Z])'), (m) => '${m[1]} ${m[2]}');
-  return spaced[0].toUpperCase() + spaced.substring(1);
-}

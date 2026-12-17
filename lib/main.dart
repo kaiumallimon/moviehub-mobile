@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:media_kit/media_kit.dart';
@@ -13,8 +15,9 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   MediaKit.ensureInitialized();
   await configureDependencies();
-  await DownloadService.instance.init();
   runApp(const MovieHubApp());
+  // Downloads initialize after first frame so they can never block splash.
+  unawaited(DownloadService.instance.init());
 }
 
 class MovieHubApp extends StatelessWidget {

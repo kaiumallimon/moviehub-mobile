@@ -597,38 +597,51 @@ class _DetailsPageState extends State<DetailsPage> {
   }
 
   Widget _seasonSelector(List<SeasonItem> seasons) {
-    return SizedBox(
-      height: 44,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        itemCount: seasons.length,
-        itemBuilder: (_, i) {
-          final selected = i == _seasonIndex;
-          return Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: Material(
-              color: selected ? AppColors.brand : AppColors.surfaceElevated,
-              borderRadius: BorderRadius.circular(999),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(999),
-                onTap: () => setState(() => _seasonIndex = i),
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  child: Text(
-                    '${seasons[i].name}  ·  ${seasons[i].episodes.length}',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: selected ? Colors.white : AppColors.textSecondary,
-                    ),
+    final current = seasons[_seasonIndex.clamp(0, seasons.length - 1)];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: PopupMenuButton<int>(
+          color: AppColors.surfaceElevated,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          onSelected: (i) => setState(() => _seasonIndex = i),
+          itemBuilder: (_) => [
+            for (var i = 0; i < seasons.length; i++)
+              PopupMenuItem(
+                value: i,
+                child: Text(
+                  '${seasons[i].name}  ·  ${seasons[i].episodes.length} episodes',
+                  style: TextStyle(
+                    fontWeight:
+                        i == _seasonIndex ? FontWeight.w800 : FontWeight.w500,
+                    color: i == _seasonIndex
+                        ? Colors.white
+                        : AppColors.textSecondary,
                   ),
                 ),
               ),
+          ],
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: .12),
+              borderRadius: BorderRadius.circular(8),
             ),
-          );
-        },
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(
+                current.name,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(Icons.keyboard_arrow_down, size: 20),
+            ]),
+          ),
+        ),
       ),
     );
   }
@@ -678,27 +691,32 @@ class _DetailsPageState extends State<DetailsPage> {
   Widget _episodeRow(MoviePost post, EpisodeItem episode, int index) {
     return InkWell(
       onTap: () {},
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-        child: Row(children: [
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+        decoration: const BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: AppColors.border, width: .6),
+          ),
+        ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           SizedBox(
-            width: 28,
+            width: 24,
             child: Text(
               '${index + 1}',
               textAlign: TextAlign.center,
-              style: GoogleFonts.bricolageGrotesque(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
               ),
             ),
           ),
           const SizedBox(width: 12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(6),
             child: SizedBox(
-              width: 112,
-              height: 63,
+              width: 122,
+              height: 69,
               child: Stack(fit: StackFit.expand, children: [
                 if (post.backdrop != null || post.poster != null)
                   CachedNetworkImage(
@@ -707,12 +725,21 @@ class _DetailsPageState extends State<DetailsPage> {
                   )
                 else
                   Container(color: AppColors.surfaceElevated),
-                Container(color: Colors.black.withValues(alpha: .35)),
-                const Center(
-                  child: Icon(
-                    FluentIcons.play_circle_24_regular,
-                    color: Colors.white,
-                    size: 28,
+                Container(color: Colors.black.withValues(alpha: .30)),
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 1.6),
+                      color: Colors.black.withValues(alpha: .35),
+                    ),
+                    child: const Icon(
+                      FluentIcons.play_24_filled,
+                      color: Colors.white,
+                      size: 16,
+                    ),
                   ),
                 ),
               ]),
@@ -720,15 +747,39 @@ class _DetailsPageState extends State<DetailsPage> {
           ),
           const SizedBox(width: 14),
           Expanded(
-            child: Text(
-              episode.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                height: 1.3,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  episode.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    height: 1.3,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Episode ${index + 1}',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          IconButton(
+            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Downloads coming soon')),
+            ),
+            icon: const Icon(
+              FluentIcons.arrow_download_24_regular,
+              size: 22,
+              color: AppColors.textPrimary,
             ),
           ),
         ]),

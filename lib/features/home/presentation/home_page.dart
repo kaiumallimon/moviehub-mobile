@@ -285,7 +285,7 @@ class _HomePageState extends State<HomePage> {
                                           blurRadius: 16)
                                     ])),
                           ),
-                          if ([hero.year, hero.type, hero.quality, hero.watchTime]
+                          if ([hero.year, hero.type, hero.watchTime]
                               .any((e) => e != null && e.isNotEmpty)) ...[
                             const SizedBox(height: 8),
                             Text(
@@ -296,7 +296,6 @@ class _HomePageState extends State<HomePage> {
                                       : hero.type == 'series'
                                           ? 'Series'
                                           : hero.type,
-                                  hero.quality,
                                   hero.watchTime
                                 ]
                                     .whereType<String>()

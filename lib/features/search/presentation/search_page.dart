@@ -374,7 +374,20 @@ class _SearchPageState extends State<SearchPage> {
           ]),
         ),
         if (_loading && _results.isEmpty)
-          const SliverToBoxAdapter(child: PosterGridShimmer(count: 9))
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
+            sliver: SliverGrid.builder(
+              gridDelegate:
+                  const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                crossAxisSpacing: 8,
+                mainAxisSpacing: 8,
+                childAspectRatio: 2 / 3,
+              ),
+              itemCount: 9,
+              itemBuilder: (_, _) => const PosterShimmer(),
+            ),
+          )
         else if (_results.isEmpty)
           const SliverFillRemaining(
             hasScrollBody: false,

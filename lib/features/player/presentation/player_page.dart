@@ -650,15 +650,15 @@ class _PlayerPageState extends State<PlayerPage> {
       ),
       builder: (_) => StatefulBuilder(
         builder: (_, setSheet) => Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('Playback speed',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             Text(
               _rate == 1.0 ? 'Normal' : '${_rate}x',
               style: const TextStyle(
-                fontSize: 34,
+                fontSize: 22,
                 fontWeight: FontWeight.w800,
                 color: AppColors.brand,
               ),

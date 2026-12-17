@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/network/circle_ftp_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -68,7 +69,7 @@ class _SearchPageState extends State<SearchPage> {
                           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 3, crossAxisSpacing: 8, mainAxisSpacing: 8, childAspectRatio: 2 / 3),
                           itemCount: _results.length,
-                          itemBuilder: (_, i) => MovieCard(post: _results[i], width: double.infinity),
+                          itemBuilder: (_, i) => MovieCard(post: _results[i], width: double.infinity, onTap: () => context.push('/search/details/${_results[i].idInt}', extra: _results[i])),
                         ),
         ),
       ]),

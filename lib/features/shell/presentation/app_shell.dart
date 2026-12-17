@@ -29,7 +29,7 @@ class _AppShellState extends State<AppShell> {
       extendBodyBehindAppBar: true,
       extendBody: true,
       appBar: GlassAppBar(
-        onBack: (isNested || (_returnBranch != null && _returnBranch != navigationShell.currentIndex))
+        onBack: (navigationShell.currentIndex != 0 && (isNested || (_returnBranch != null && _returnBranch != navigationShell.currentIndex)))
             ? () {
                 if (isNested) {
                   context.pop();

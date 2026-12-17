@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/network/circle_ftp_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -65,7 +66,7 @@ class _CategoryPageState extends State<CategoryPage> {
                 itemCount: _posts.length + (_hasMore ? 6 : 0),
                 itemBuilder: (_, i) => i >= _posts.length
                     ? const PosterShimmer()
-                    : MovieCard(post: _posts[i], width: double.infinity),
+                    : MovieCard(post: _posts[i], width: double.infinity, onTap: () => context.push('/categories/details/${_posts[i].idInt}', extra: _posts[i])),
                 ),
               ),
             );

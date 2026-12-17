@@ -6,6 +6,17 @@ import '../../features/shell/presentation/app_shell.dart';
 import '../../features/categories/presentation/categories_page.dart';
 import '../../features/categories/presentation/category_page.dart';
 import '../../features/search/presentation/search_page.dart';
+import '../../features/details/presentation/details_page.dart';
+import '../../features/my_list/presentation/my_list_page.dart';
+import '../../features/home/data/movie_post.dart';
+
+GoRoute _detailsRoute() => GoRoute(
+      path: 'details/:id',
+      builder: (_, state) => DetailsPage(
+        id: int.parse(state.pathParameters['id']!),
+        initial: state.extra is MoviePost ? state.extra as MoviePost : null,
+      ),
+    );
 Widget _placeholder(String label) => Scaffold(body: Center(child: Text(label)));
 final appRouter = GoRouter(
   initialLocation: '/splash',
@@ -14,7 +25,7 @@ final appRouter = GoRouter(
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),
       branches: [
-        StatefulShellBranch(routes: [GoRoute(path: '/', builder: (_, __) => const HomePage())]),
+        StatefulShellBranch(routes: [GoRoute(path: '/', builder: (_, __) => const HomePage(), routes: [_detailsRoute()])]),
         StatefulShellBranch(routes: [
           GoRoute(
             path: '/categories',
@@ -27,11 +38,12 @@ final appRouter = GoRouter(
                   name: state.uri.queryParameters['name'] ?? 'Category',
                 ),
               ),
+              _detailsRoute(),
             ],
           ),
         ]),
-        StatefulShellBranch(routes: [GoRoute(path: '/search', builder: (_, __) => const SearchPage())]),
-        StatefulShellBranch(routes: [GoRoute(path: '/my-list', builder: (_, __) => _placeholder('My List'))]),
+        StatefulShellBranch(routes: [GoRoute(path: '/search', builder: (_, __) => const SearchPage(), routes: [_detailsRoute()])]),
+        StatefulShellBranch(routes: [GoRoute(path: '/my-list', builder: (_, __) => const MyListPage(), routes: [_detailsRoute()])]),
       ],
     ),
   ],

@@ -3,7 +3,9 @@ import 'widgets/home_shimmer.dart';
 import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../my_list/data/my_list_store.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/network/circle_ftp_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -117,7 +119,7 @@ class _HomePageState extends State<HomePage> {
                     const SizedBox(height: 18),
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       FilledButton.icon(
-                        onPressed: () {},
+                        onPressed: () => context.push('/details/${hero.idInt}', extra: hero),
                         style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black,
                             padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6))),
@@ -126,7 +128,10 @@ class _HomePageState extends State<HomePage> {
                       ),
                       const SizedBox(width: 12),
                       FilledButton.icon(
-                        onPressed: () {},
+                        onPressed: () async {
+                          await sl<MyListStore>().toggle(hero);
+                          if (mounted) setState(() {});
+                        },
                         style: FilledButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: .22), foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6))),
@@ -163,7 +168,7 @@ class _HomePageState extends State<HomePage> {
                   itemCount: section.value.length,
                   itemBuilder: (_, i) => Padding(
                     padding: EdgeInsets.only(right: i == section.value.length - 1 ? 0 : 8),
-                    child: MovieCard(post: section.value[i]),
+                    child: MovieCard(post: section.value[i], onTap: () => context.push('/details/${section.value[i].idInt}', extra: section.value[i])),
                   ),
                 ),
               ),

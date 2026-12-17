@@ -172,7 +172,7 @@ class _AppShellState extends State<AppShell> {
                   decoration: BoxDecoration(
                     color: AppColors.surface.withValues(alpha: .76),
                     borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: Colors.white.withValues(alpha: .14)),
+                    border: Border.all(color: Colors.white.withValues(alpha: .07)),
                   ),
                   child: LayoutBuilder(builder: (context, constraints) {
                     // Default behavior: all pill tabs always stay,
@@ -224,7 +224,7 @@ class _AppShellState extends State<AppShell> {
                 filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                 child: Material(
                   color: AppColors.surface.withValues(alpha: .76),
-                  shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: .14))),
+                  shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: .07))),
                   child: InkWell(
                     customBorder: const CircleBorder(),
                     onTap: () {
@@ -306,7 +306,7 @@ class _AppBarAction extends StatelessWidget {
         child: Material(
           color: AppColors.surface.withValues(alpha: .76),
           shape: CircleBorder(
-            side: BorderSide(color: Colors.white.withValues(alpha: .14)),
+            side: BorderSide(color: Colors.white.withValues(alpha: .07)),
           ),
           child: InkWell(
             customBorder: const CircleBorder(),

@@ -189,6 +189,7 @@ class _AppShellState extends State<AppShell> {
                       icon: FluentIcons.more_horizontal_24_regular,
                       onTap: () => _showLibraryMenu(context),
                     ),
+                  ]
                 : const [],
         onBack: (isNested || (navigationShell.currentIndex != 0 && _returnBranch != null && _returnBranch != navigationShell.currentIndex))
             ? () {

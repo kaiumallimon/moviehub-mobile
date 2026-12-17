@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/glass_app_bar.dart';
 import '../../details/data/post_details.dart';
 import '../../player/presentation/player_page.dart';
 import '../data/download_service.dart';
@@ -79,23 +80,8 @@ class _DownloadsPageState extends State<DownloadsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        centerTitle: true,
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(FluentIcons.arrow_left_24_regular),
-        ),
-        title: const Text(
-          'Downloads',
-          style: TextStyle(
-            fontFamily: 'BricolageGrotesque',
-            fontSize: 22,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
+      extendBodyBehindAppBar: true,
+      appBar: GlassAppBar(title: 'Downloads', onBack: () => context.pop()),
       body: ValueListenableBuilder<List<DownloadRecord>>(
         valueListenable: DownloadService.instance.records,
         builder: (context, records, _) {
@@ -110,7 +96,7 @@ class _DownloadsPageState extends State<DownloadsPage> {
             );
           }
           return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
+            padding: const EdgeInsets.fromLTRB(20, 120, 20, 40),
             itemCount: records.length,
             separatorBuilder: (_, __) =>
                 const Divider(color: AppColors.border, height: 1),

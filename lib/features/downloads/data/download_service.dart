@@ -188,9 +188,13 @@ class DownloadService {
         });
       }
     } else if (update is TaskProgressUpdate) {
+      // Pausing emits a 0-progress update; never let progress go backwards.
+      if (record.isPaused) return;
+      final incoming = update.progress.clamp(0.0, 1.0);
+      if (incoming < record.progress) return;
       final next = record.copyWith(
         status: 'running',
-        progress: update.progress.clamp(0.0, 1.0),
+        progress: incoming,
         fileSize: update.expectedFileSize > 0
             ? update.expectedFileSize
             : record.fileSize,
@@ -278,6 +282,11 @@ class DownloadService {
   }
 
   Future<void> pause(DownloadRecord record) async {
+    final current = records.value.firstWhere(
+      (r) => r.taskId == record.taskId,
+      orElse: () => record,
+    );
+    await _save(current.copyWith(status: 'paused'));
     final task = await FileDownloader().taskForId(record.taskId);
     if (task is DownloadTask) await FileDownloader().pause(task);
   }

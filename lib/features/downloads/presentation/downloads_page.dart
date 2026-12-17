@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/glass_app_bar.dart';
 import '../../details/data/post_details.dart';
 import '../../player/presentation/player_page.dart';
 import '../data/download_service.dart';
@@ -215,7 +214,6 @@ class _DownloadsPageState extends State<DownloadsPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       extendBodyBehindAppBar: true,
-      appBar: GlassAppBar(title: 'Downloads', onBack: () => context.pop()),
       body: ValueListenableBuilder<List<DownloadRecord>>(
         valueListenable: DownloadService.instance.records,
         builder: (context, records, _) {

@@ -150,7 +150,9 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
-    final isNested = location.split('/').where((s) => s.isNotEmpty).length > 1;
+    final isNested =
+        location.split('/').where((s) => s.isNotEmpty).length > 1 ||
+        location == '/downloads';
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
     return ValueListenableBuilder<String?>(
       valueListenable: appBarTitle,

@@ -255,7 +255,13 @@ class _DetailsPageState extends State<DetailsPage> {
         _pill(label: post.quality!, outlined: true),
       if (post.watchTime?.isNotEmpty ?? false)
         _pill(label: post.watchTime!),
-      if (post.type?.isNotEmpty ?? false) _pill(label: post.type!),
+      if (post.type?.isNotEmpty ?? false)
+                                _pill(
+                                    label: post.type == 'singleVideo'
+                                        ? 'Movie'
+                                        : post.type == 'series'
+                                            ? 'Series'
+                                            : post.type!),
       if (post.viewCount != null && post.viewCount! > 0)
         _pill(
           icon: Icons.visibility_outlined,

@@ -239,7 +239,7 @@ class _DownloadsPageState extends State<DownloadsPage> {
               if (i == 0) return _storageGraph(records);
               final r = records[i - 1];
               return InkWell(
-                onTap: () => context.push('/details/${r.postId}'),
+                onTap: () => context.push('/downloads/details/${r.postId}'),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   child: Row(

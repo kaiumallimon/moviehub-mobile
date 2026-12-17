@@ -23,7 +23,6 @@ final appRouter = GoRouter(
   initialLocation: '/splash',
   routes: [
     GoRoute(path: '/splash', builder: (_, _) => const SplashPage()),
-    GoRoute(path: '/downloads', builder: (_, __) => const DownloadsPage()),
     GoRoute(
       path: '/player',
       builder: (_, state) => PlayerPage(args: state.extra as PlayerArgs),
@@ -37,7 +36,14 @@ final appRouter = GoRouter(
             GoRoute(
               path: '/',
               builder: (_, __) => const HomePage(),
-              routes: [_detailsRoute()],
+              routes: [
+                _detailsRoute(),
+                GoRoute(
+                  path: 'downloads',
+                  builder: (_, __) => const DownloadsPage(),
+                  routes: [_detailsRoute()],
+                ),
+              ],
             ),
           ],
         ),

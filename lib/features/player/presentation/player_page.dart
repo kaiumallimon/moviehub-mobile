@@ -239,11 +239,6 @@ class _PlayerPageState extends State<PlayerPage> {
       child: Container(
         width: 28,
         padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: .45),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: Colors.white.withValues(alpha: .14)),
-        ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           SizedBox(
             height: 120,

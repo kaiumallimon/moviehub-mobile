@@ -461,6 +461,75 @@ class _DetailsPageState extends State<DetailsPage> {
     );
   }
 
+  Widget _downloadAction(MoviePost post) {
+    final url = _currentEpisodes.isEmpty ? '' : _currentEpisodes.first.link;
+    return ValueListenableBuilder(
+      valueListenable: DownloadService.instance.records,
+      builder: (context, records, _) {
+        DownloadRecord? record;
+        for (final r in records) {
+          if (r.url == url && r.status != 'canceled') record = r;
+        }
+        final style = OutlinedButton.styleFrom(
+          foregroundColor: Colors.white,
+          side: BorderSide.none,
+          backgroundColor: Colors.transparent,
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
+          ),
+        );
+        if (record != null && record.isActive) {
+          return OutlinedButton.icon(
+            onPressed: () => DownloadService.instance.pause(record!),
+            icon: const Icon(
+              FluentIcons.pause_24_filled,
+              size: 18,
+              color: Colors.white,
+            ),
+            label: Text('Pause ${(record.progress * 100).round()}%'),
+            style: style,
+          );
+        }
+        if (record != null && record.isPaused) {
+          return OutlinedButton.icon(
+            onPressed: () => DownloadService.instance.resume(record!),
+            icon: const Icon(
+              FluentIcons.play_24_filled,
+              size: 18,
+              color: Colors.white,
+            ),
+            label: Text('Resume ${(record.progress * 100).round()}%'),
+            style: style,
+          );
+        }
+        if (record != null && record.isComplete) {
+          return OutlinedButton.icon(
+            onPressed: () => context.push('/downloads'),
+            icon: const Icon(
+              FluentIcons.checkmark_24_filled,
+              size: 18,
+              color: AppColors.brand,
+            ),
+            label: const Text('Downloaded'),
+            style: style,
+          );
+        }
+        return OutlinedButton.icon(
+          onPressed: () => _download(post),
+          icon: const Icon(
+            FluentIcons.arrow_download_24_regular,
+            size: 18,
+            color: Colors.white,
+          ),
+          label: const Text('Download'),
+          style: style,
+        );
+      },
+    );
+  }
+
   Widget _actions(
     MoviePost post,
     MyListStore store,
@@ -510,30 +579,7 @@ class _DetailsPageState extends State<DetailsPage> {
           Row(
             children: [
               if (!_isSeries(post)) ...[
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _download(post),
-                    icon: const Icon(
-                      FluentIcons.arrow_download_24_regular,
-                      size: 18,
-                      color: Colors.white,
-                    ),
-                    label: const Text('Download'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: BorderSide.none,
-                      backgroundColor: Colors.transparent,
-                      textStyle: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 13),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
-                  ),
-                ),
+                Expanded(child: _downloadAction(post)),
                 const SizedBox(width: 10),
               ],
               Expanded(

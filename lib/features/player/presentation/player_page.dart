@@ -225,36 +225,71 @@ class _PlayerPageState extends State<PlayerPage> {
     required double value,
     required ValueChanged<double> onDelta,
   }) {
-    final height = MediaQuery.sizeOf(context).height * .42;
+    final height = MediaQuery.sizeOf(context).height * .38;
+    final pct = (value.clamp(0.0, 1.0) * 100).round();
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onVerticalDragUpdate: (d) => onDelta(-d.delta.dy / height),
-      child: SizedBox(
-        width: 56,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            width: 6,
-            height: height,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(999),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: Container(
+            width: 52,
+            padding: const EdgeInsets.symmetric(vertical: 16),
             decoration: BoxDecoration(
-              color: Colors.white24,
+              color: Colors.black.withValues(alpha: .38),
               borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: .14),
+              ),
             ),
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: FractionallySizedBox(
-                heightFactor: value.clamp(0.0, 1.0),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.brand,
-                    borderRadius: BorderRadius.circular(999),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Icon(icon, color: Colors.white, size: 20),
+              const SizedBox(height: 12),
+              Container(
+                width: 7,
+                height: height,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: .18),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: AnimatedFractionallySizedBox(
+                    duration: const Duration(milliseconds: 120),
+                    heightFactor: value.clamp(0.02, 1.0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          colors: [Color(0xFFB20710), AppColors.brand],
+                        ),
+                        borderRadius: BorderRadius.circular(999),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.brand.withValues(alpha: .55),
+                            blurRadius: 10,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
+              const SizedBox(height: 12),
+              Text(
+                '$pct',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ]),
           ),
-          const SizedBox(height: 10),
-          Icon(icon, color: Colors.white, size: 22),
-        ]),
+        ),
       ),
     );
   }

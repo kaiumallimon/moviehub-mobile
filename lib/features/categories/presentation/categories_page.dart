@@ -37,7 +37,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
           color: AppColors.brand,
           backgroundColor: AppColors.surfaceElevated,
           displacement: 90,
-          onRefresh: () async { setState(() => _future = _load()); await _future; },
+          onRefresh: () async { setState(() { _future = _load(); }); await _future; },
           child: ListView.builder(
             padding: const EdgeInsets.fromLTRB(20, 110, 20, 120),
             itemCount: (cats.length / 2).ceil(),

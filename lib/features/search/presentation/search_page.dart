@@ -41,7 +41,7 @@ class _SearchPageState extends State<SearchPage> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 110, 20, 0),
+      padding: const EdgeInsets.fromLTRB(20, 132, 20, 0),
       child: Column(children: [
         TextField(
           controller: _controller,

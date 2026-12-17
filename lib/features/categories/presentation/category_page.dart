@@ -49,7 +49,7 @@ class _CategoryPageState extends State<CategoryPage> {
                 return false;
               },
               child: GridView.builder(
-                padding: const EdgeInsets.fromLTRB(20, 110, 20, 40),
+                padding: const EdgeInsets.fromLTRB(20, 132, 20, 40),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3, crossAxisSpacing: 8, mainAxisSpacing: 8, childAspectRatio: 2 / 3),
                 itemCount: _posts.length + (_hasMore ? 1 : 0),

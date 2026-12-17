@@ -40,7 +40,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
           displacement: 90,
           onRefresh: () async { setState(() { _future = _load(); }); await _future; },
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 110, 20, 120),
+            padding: const EdgeInsets.fromLTRB(20, 132, 20, 120),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

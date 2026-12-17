@@ -393,7 +393,7 @@ class _DetailsPageState extends State<DetailsPage> {
               ),
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(999),
               ),
             ),
           ),
@@ -436,7 +436,7 @@ class _DetailsPageState extends State<DetailsPage> {
               ),
               padding: const EdgeInsets.symmetric(vertical: 13),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(999),
               ),
             ),
           ),

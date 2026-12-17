@@ -835,11 +835,11 @@ class _PlayerPageState extends State<PlayerPage> {
 
   Widget _trackTile(String label,
       {required bool selected, required VoidCallback onTap}) {
-    return InkWell(
+    return GestureDetector(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         child: Row(children: [
           Expanded(
             child: Text(

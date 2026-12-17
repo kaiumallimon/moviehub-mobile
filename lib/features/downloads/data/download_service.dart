@@ -119,7 +119,14 @@ class DownloadService {
       groupNotificationId: 'moviehub-downloads',
     );
     downloader.updates.listen(_onUpdate);
-    await downloader.start();
+    try {
+      await downloader.start();
+    } catch (_) {
+      // Native plugin not registered yet (hot restart after adding it).
+      // A full rebuild registers it; downloads retry on next start().
+      _started = false;
+      return;
+    }
     // Reconcile records with tasks that finished while the app was closed.
     for (final record in List.of(records.value)) {
       if (record.isComplete) continue;

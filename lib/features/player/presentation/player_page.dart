@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
+import 'package:screen_brightness/screen_brightness.dart';
+import 'package:volume_controller/volume_controller.dart';
 
 import '../../../core/di/injection.dart';
 import '../../../core/theme/app_colors.dart';
@@ -53,6 +55,14 @@ class _PlayerPageState extends State<PlayerPage> {
   Timer? _saveTimer;
   bool _softwareFallback = false;
   double _rate = 1.0;
+  double _brightness = .5;
+  double _volume = .5;
+  String? _gestureKind; // 'brightness' | 'volume'
+  Timer? _gestureTimer;
+  bool _zoomFill = false;
+  String? _zoomLabel;
+  Timer? _zoomTimer;
+  double _scaleStart = 1;
   final List<StreamSubscription<dynamic>> _subs = [];
 
   String get _url => widget.args.episodes.isNotEmpty
@@ -75,6 +85,13 @@ class _PlayerPageState extends State<PlayerPage> {
     _createPlayer(software: false);
     _open(resume: true);
     _saveTimer = Timer.periodic(const Duration(seconds: 5), (_) => _save());
+    ScreenBrightness.instance.application.then((v) {
+      if (mounted) setState(() => _brightness = v);
+    }).catchError((_) {});
+    VolumeController.instance.showSystemUI = false;
+    VolumeController.instance.getVolume().then((v) {
+      if (mounted) setState(() => _volume = v);
+    }).catchError((_) {});
     _scheduleHide();
   }
 
@@ -141,6 +158,9 @@ class _PlayerPageState extends State<PlayerPage> {
 
   void _scheduleHide() {
     _hideTimer?.cancel();
+    _gestureTimer?.cancel();
+    _zoomTimer?.cancel();
+    ScreenBrightness.instance.resetApplicationScreenBrightness();
     _hideTimer = Timer(const Duration(seconds: 3), () {
       if (mounted && _playing) setState(() => _controls = false);
     });
@@ -167,6 +187,58 @@ class _PlayerPageState extends State<PlayerPage> {
     _scheduleHide();
   }
 
+  void _showGesture(String kind) {
+    setState(() => _gestureKind = kind);
+    _gestureTimer?.cancel();
+    _gestureTimer = Timer(const Duration(milliseconds: 900), () {
+      if (mounted) setState(() => _gestureKind = null);
+    });
+  }
+
+  void _onScaleStart(ScaleStartDetails d) {
+    _scaleStart = 1;
+  }
+
+  void _onScaleUpdate(ScaleUpdateDetails d) {
+    final size = MediaQuery.sizeOf(context);
+    if (d.pointerCount >= 2) {
+      if (d.scale > 1.15 && !_zoomFill) {
+        setState(() {
+          _zoomFill = true;
+          _zoomLabel = 'Zoomed to fill';
+        });
+        _zoomTimer?.cancel();
+        _zoomTimer = Timer(const Duration(milliseconds: 1200), () {
+          if (mounted) setState(() => _zoomLabel = null);
+        });
+      } else if (d.scale < .85 && _zoomFill) {
+        setState(() {
+          _zoomFill = false;
+          _zoomLabel = 'Original';
+        });
+        _zoomTimer?.cancel();
+        _zoomTimer = Timer(const Duration(milliseconds: 1200), () {
+          if (mounted) setState(() => _zoomLabel = null);
+        });
+      }
+      return;
+    }
+    final dy = d.focalPointDelta.dy;
+    if (dy == 0) return;
+    final delta = -dy / size.height;
+    if (d.focalPoint.dx < size.width / 2) {
+      _brightness = (_brightness + delta).clamp(0.0, 1.0);
+      ScreenBrightness.instance
+          .setApplicationScreenBrightness(_brightness)
+          .catchError((_) {});
+      _showGesture('brightness');
+    } else {
+      _volume = (_volume + delta).clamp(0.0, 1.0);
+      VolumeController.instance.setVolume(_volume).catchError((_) {});
+      _showGesture('volume');
+    }
+  }
+
   String _fmt(Duration d) {
     final h = d.inHours;
     final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
@@ -178,6 +250,9 @@ class _PlayerPageState extends State<PlayerPage> {
   void dispose() {
     _save();
     _hideTimer?.cancel();
+    _gestureTimer?.cancel();
+    _zoomTimer?.cancel();
+    ScreenBrightness.instance.resetApplicationScreenBrightness();
     _saveTimer?.cancel();
     for (final s in _subs) {
       s.cancel();
@@ -199,10 +274,70 @@ class _PlayerPageState extends State<PlayerPage> {
           final w = MediaQuery.sizeOf(context).width;
           _seekBy(d.globalPosition.dx < w / 2 ? -10 : 10);
         },
+        onScaleStart: _onScaleStart,
+        onScaleUpdate: _onScaleUpdate,
         child: Stack(fit: StackFit.expand, children: [
-          Video(controller: _controller, controls: NoVideoControls),
+          Video(
+            controller: _controller,
+            controls: NoVideoControls,
+            fit: _zoomFill ? BoxFit.cover : BoxFit.contain,
+          ),
           if (_buffering && _playing)
             const Center(child: AppLoader(radius: 20)),
+          if (_gestureKind != null)
+            Center(
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: .65),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(
+                    _gestureKind == 'brightness'
+                        ? Icons.brightness_6
+                        : (_volume == 0
+                            ? Icons.volume_off
+                            : Icons.volume_up),
+                    color: Colors.white,
+                    size: 30,
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: 120,
+                    child: LinearProgressIndicator(
+                      value: _gestureKind == 'brightness'
+                          ? _brightness
+                          : _volume,
+                      minHeight: 4,
+                      backgroundColor: Colors.white24,
+                      valueColor:
+                          const AlwaysStoppedAnimation(AppColors.brand),
+                    ),
+                  ),
+                ]),
+              ),
+            ),
+          if (_zoomLabel != null)
+            Positioned(
+              top: 64,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: .65),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(_zoomLabel!,
+                      style: const TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.w600)),
+                ),
+              ),
+            ),
           AnimatedOpacity(
             opacity: _controls ? 1 : 0,
             duration: const Duration(milliseconds: 250),

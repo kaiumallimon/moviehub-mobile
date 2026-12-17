@@ -66,8 +66,7 @@ class _SearchPageState extends State<SearchPage> {
     try {
       final home = await sl<CircleFtpService>().homeSections();
       if (!mounted) return;
-      final most =
-          home is Map ? (home['mostVisitedPosts'] ?? const []) : const [];
+      final most = home['mostVisitedPosts'] ?? const [];
       setState(() {
         _initial = _parse(most);
         _results = _applyFilters(_initial);

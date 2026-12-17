@@ -280,9 +280,8 @@ class _HomePageState extends State<HomePage> {
                           Padding(
                             padding:
                                 const EdgeInsets.symmetric(horizontal: 20),
-                            child: Column(children: [
-                              SizedBox(
-                                width: double.infinity,
+                            child: Row(children: [
+                              Expanded(
                                 child: FilledButton.icon(
                                   onPressed: () => context.push(
                                       '/details/${hero.idInt}',
@@ -291,32 +290,32 @@ class _HomePageState extends State<HomePage> {
                                       backgroundColor: AppColors.brand,
                                       foregroundColor: Colors.white,
                                       padding: const EdgeInsets.symmetric(
-                                          vertical: 14),
+                                          vertical: 13),
                                       shape: RoundedRectangleBorder(
                                           borderRadius:
                                               BorderRadius.circular(999))),
                                   icon: const Icon(Icons.info_outline,
-                                      size: 24),
+                                      size: 22),
                                   label: const Text('Info',
                                       style: TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.w700)),
                                 ),
                               ),
-                              const SizedBox(height: 4),
-                              SizedBox(
-                                width: double.infinity,
+                              const SizedBox(width: 10),
+                              Expanded(
                                 child: FilledButton.icon(
                                   onPressed: () async {
                                     await sl<MyListStore>().toggle(hero);
                                     if (mounted) setState(() {});
                                   },
                                   style: FilledButton.styleFrom(
-                                      backgroundColor: Colors.transparent,
+                                      backgroundColor:
+                                          Colors.white.withValues(alpha: .22),
                                       foregroundColor: Colors.white,
                                       shadowColor: Colors.transparent,
                                       padding: const EdgeInsets.symmetric(
-                                          vertical: 10),
+                                          vertical: 13),
                                       shape: RoundedRectangleBorder(
                                           borderRadius:
                                               BorderRadius.circular(999))),
@@ -325,7 +324,7 @@ class _HomePageState extends State<HomePage> {
                                               .contains(hero.idInt)
                                           ? Icons.check
                                           : Icons.add,
-                                      size: 24),
+                                      size: 22),
                                   label: const Text('My List',
                                       style: TextStyle(
                                           fontSize: 16,

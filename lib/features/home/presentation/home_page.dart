@@ -132,7 +132,7 @@ class _HomePageState extends State<HomePage> {
                           await sl<MyListStore>().toggle(hero);
                           if (mounted) setState(() {});
                         },
-                        style: FilledButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: .22), foregroundColor: Colors.white,
+                        style: FilledButton.styleFrom(backgroundColor: Colors.transparent, foregroundColor: Colors.white, shadowColor: Colors.transparent,
                             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999))),
                         icon: Icon(sl<MyListStore>().contains(hero.idInt) ? Icons.check : Icons.add, size: 24),

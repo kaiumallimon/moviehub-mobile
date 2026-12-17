@@ -428,8 +428,8 @@ class _DetailsPageState extends State<DetailsPage> {
             label: Text(inList ? 'In My List' : 'My List'),
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.white,
-              side: const BorderSide(color: AppColors.border),
-              backgroundColor: AppColors.surface,
+              side: BorderSide.none,
+              backgroundColor: Colors.transparent,
               textStyle: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,

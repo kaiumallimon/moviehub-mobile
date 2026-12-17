@@ -29,7 +29,7 @@ class _AppShellState extends State<AppShell> {
       extendBodyBehindAppBar: true,
       extendBody: true,
       appBar: GlassAppBar(
-        onBack: (navigationShell.currentIndex != 0 && (isNested || (_returnBranch != null && _returnBranch != navigationShell.currentIndex)))
+        onBack: (isNested || (navigationShell.currentIndex != 0 && _returnBranch != null && _returnBranch != navigationShell.currentIndex))
             ? () {
                 if (isNested) {
                   context.pop();
@@ -40,7 +40,7 @@ class _AppShellState extends State<AppShell> {
                 }
               }
             : null,
-        title: navigationShell.currentIndex == 0 ? null : (GoRouterState.of(context).uri.queryParameters['name'] ?? _items[navigationShell.currentIndex].$3)),
+        title: (navigationShell.currentIndex == 0 && !isNested) ? null : (isNested && navigationShell.currentIndex == 0 ? '' : (GoRouterState.of(context).uri.queryParameters['name'] ?? _items[navigationShell.currentIndex].$3))),
       body: navigationShell,
       bottomNavigationBar: Container(
         decoration: BoxDecoration(

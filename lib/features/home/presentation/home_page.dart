@@ -10,7 +10,6 @@ import '../../../core/di/injection.dart';
 import '../../../core/network/circle_ftp_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/movie_post.dart';
-import 'widgets/movie_card.dart';
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
   @override

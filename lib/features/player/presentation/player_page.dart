@@ -353,30 +353,12 @@ class _PlayerPageState extends State<PlayerPage> {
   }
 
   Widget _skipButton(int seconds) {
-    return InkWell(
-      customBorder: const CircleBorder(),
-      onTap: () => _seekBy(seconds),
-      child: SizedBox(
-        width: 64,
-        height: 64,
-        child: Stack(alignment: Alignment.center, children: [
-          Icon(
-            seconds < 0 ? Icons.replay : Icons.forward_10,
-            color: Colors.white,
-            size: 44,
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 14),
-            child: Text(
-              '10',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ]),
+    return IconButton(
+      onPressed: () => _seekBy(seconds),
+      iconSize: 52,
+      icon: Icon(
+        seconds < 0 ? Icons.replay_10 : Icons.forward_10,
+        color: Colors.white,
       ),
     );
   }

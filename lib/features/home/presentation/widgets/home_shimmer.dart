@@ -8,7 +8,7 @@ class HomeShimmer extends StatelessWidget {
       decoration: BoxDecoration(color: AppColors.surfaceElevated, borderRadius: BorderRadius.circular(r)));
   @override
   Widget build(BuildContext context) {
-    final heroH = MediaQuery.sizeOf(context).height * .72;
+    final heroH = MediaQuery.sizeOf(context).height * .80;
     return Shimmer.fromColors(
       baseColor: AppColors.surface,
       highlightColor: AppColors.surfaceElevated,

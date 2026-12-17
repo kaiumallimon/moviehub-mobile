@@ -20,7 +20,7 @@ void showAppSnackBar(
       backgroundColor: Colors.transparent,
       elevation: 0,
       padding: EdgeInsets.zero,
-      margin: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      margin: const EdgeInsets.fromLTRB(20, 0, 20, 96),
       duration: const Duration(seconds: 3),
       content: ClipRRect(
         borderRadius: BorderRadius.circular(999),

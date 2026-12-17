@@ -174,13 +174,13 @@ class _HomePageState extends State<HomePage> {
           child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            const SizedBox(height: 96),
+            const SizedBox(height: 108),
             // Netflix-style filter chips
             SizedBox(
               height: 40,
               child: ListView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.fromLTRB(16, 0, 32, 0),
                 children: [
                   _chip('Shows', _filter == 'series',
                       () => setState(() => _filter =

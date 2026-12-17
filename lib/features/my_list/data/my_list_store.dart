@@ -87,4 +87,25 @@ class MyListStore {
     return (seconds: (raw['seconds'] as num?)?.toInt() ?? 0,
         total: (raw['total'] as num?)?.toInt() ?? 0);
   }
+
+  void removeProgress(int id) {
+    for (final key in _box.keys.toList()) {
+      final k = key.toString();
+      if (k == 'progress_$id' || k.startsWith('progress_${id}_')) {
+        _box.delete(key);
+      }
+    }
+  }
+
+  void clearProgress() {
+    for (final key in _box.keys.toList()) {
+      if (key.toString().startsWith('progress_')) _box.delete(key);
+    }
+  }
+
+  void clearWatchlist() {
+    for (final key in _box.keys.toList()) {
+      if (key.toString().startsWith('post_')) _box.delete(key);
+    }
+  }
 }

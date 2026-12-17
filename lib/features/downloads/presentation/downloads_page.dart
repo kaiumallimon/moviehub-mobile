@@ -144,12 +144,13 @@ class _DownloadsPageState extends State<DownloadsPage> {
             ),
           ),
           const SizedBox(height: 14),
-          Row(
+          Wrap(
+            spacing: 18,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               _legend(movieColor, 'Movies', _size(movies)),
-              const SizedBox(width: 20),
               _legend(episodeColor, 'Episodes', _size(episodes)),
-              const Spacer(),
               Text(
                 '${complete.length} downloaded'
                 '${active > 0 ? ' · $active in progress' : ''}',

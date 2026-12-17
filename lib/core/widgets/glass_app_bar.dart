@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_colors.dart';
 /// MediTouch iOS26-style app bar: 4-stop gradient fade, no blur.
 class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -24,9 +23,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
           child: SizedBox(
             height: 46,
             child: Row(children: [
-              const Icon(Icons.play_circle_fill, color: AppColors.brand, size: 28),
-              const SizedBox(width: 10),
-              Text(title, style: GoogleFonts.bricolageGrotesque(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.4, color: AppColors.textPrimary)),
+              Image.asset('assets/logo.png', height: 36, fit: BoxFit.contain),
             ]),
           ),
         ),

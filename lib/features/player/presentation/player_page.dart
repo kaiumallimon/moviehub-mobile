@@ -57,7 +57,6 @@ class _PlayerPageState extends State<PlayerPage> {
   double _rate = 1.0;
   double _brightness = .5;
   double _volume = .5;
-  String? _gestureKind; // 'brightness' | 'volume'
   Timer? _gestureTimer;
   bool _zoomFill = false;
   String? _zoomLabel;
@@ -196,59 +195,106 @@ class _PlayerPageState extends State<PlayerPage> {
     if (!_disposed) _scheduleHide();
   }
 
-  void _showGesture(String kind) {
-    setState(() => _gestureKind = kind);
-    _gestureTimer?.cancel();
-    _gestureTimer = Timer(const Duration(milliseconds: 900), () {
-      if (mounted) setState(() => _gestureKind = null);
-    });
-  }
-
-  void _onScaleUpdate(ScaleUpdateDetails d) {
-    final size = MediaQuery.sizeOf(context);
-    if (d.pointerCount >= 2) {
-      if (d.scale > 1.15 && !_zoomFill) {
-        setState(() {
-          _zoomFill = true;
-          _zoomLabel = 'Zoomed to fill';
-        });
-        _zoomTimer?.cancel();
-        _zoomTimer = Timer(const Duration(milliseconds: 1200), () {
-          if (mounted) setState(() => _zoomLabel = null);
-        });
-      } else if (d.scale < .85 && _zoomFill) {
-        setState(() {
-          _zoomFill = false;
-          _zoomLabel = 'Original';
-        });
-        _zoomTimer?.cancel();
-        _zoomTimer = Timer(const Duration(milliseconds: 1200), () {
-          if (mounted) setState(() => _zoomLabel = null);
-        });
-      }
-      return;
-    }
-    final dy = d.focalPointDelta.dy;
-    if (dy == 0) return;
-    final delta = -dy / size.height;
-    if (d.focalPoint.dx < size.width / 2) {
-      _brightness = (_brightness + delta).clamp(0.0, 1.0);
-      ScreenBrightness.instance
-          .setApplicationScreenBrightness(_brightness)
-          .catchError((_) {});
-      _showGesture('brightness');
-    } else {
-      _volume = (_volume + delta).clamp(0.0, 1.0);
-      VolumeController.instance.setVolume(_volume).catchError((_) {});
-      _showGesture('volume');
-    }
-  }
-
   String _fmt(Duration d) {
     final h = d.inHours;
     final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
     final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
     return h > 0 ? '$h:$m:$s' : '$m:$s';
+  }
+
+  void _onScaleUpdate(ScaleUpdateDetails d) {
+    // Pinch only here. Brightness/volume live on the side bars, so a
+    // two-finger gesture can never change them.
+    if (d.pointerCount < 2) return;
+    if (d.scale > 1.15 && !_zoomFill) {
+      setState(() {
+        _zoomFill = true;
+        _zoomLabel = 'Zoomed to fill';
+      });
+    } else if (d.scale < .85 && _zoomFill) {
+      setState(() {
+        _zoomFill = false;
+        _zoomLabel = 'Original';
+      });
+    } else {
+      return;
+    }
+    _zoomTimer?.cancel();
+    _zoomTimer = Timer(const Duration(milliseconds: 1200), () {
+      if (mounted) setState(() => _zoomLabel = null);
+    });
+  }
+
+  Widget _sideBar({
+    required bool isBrightness,
+    required double value,
+    required ValueChanged<double> onChanged,
+  }) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onVerticalDragUpdate: (d) {
+        final h = MediaQuery.sizeOf(context).height;
+        onChanged((value - d.delta.dy / (h * .6)).clamp(0.0, 1.0));
+      },
+      child: Container(
+        width: 44,
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: .45),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: Colors.white.withValues(alpha: .14)),
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(
+            isBrightness
+                ? Icons.brightness_6_outlined
+                : (value == 0
+                    ? Icons.volume_off_outlined
+                    : Icons.volume_up_outlined),
+            color: Colors.white,
+            size: 18,
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 120,
+            width: 6,
+            child: Stack(alignment: Alignment.bottomCenter, children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: .22),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              FractionallySizedBox(
+                heightFactor: value.clamp(0.0, 1.0),
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [AppColors.brand, Color(0xFFFF6B5E)],
+                    ),
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.brand.withValues(alpha: .55),
+                        blurRadius: 10,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 10),
+          Text('${(value * 100).round()}%',
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700)),
+        ]),
+      ),
+    );
   }
 
   @override
@@ -288,6 +334,44 @@ class _PlayerPageState extends State<PlayerPage> {
             controls: NoVideoControls,
             fit: _zoomFill ? BoxFit.cover : BoxFit.contain,
           ),
+          if (_controls) ...[
+            Positioned(
+              left: 14,
+              top: 0,
+              bottom: 0,
+              width: 44,
+              child: Center(
+                child: _sideBar(
+                  isBrightness: true,
+                  value: _brightness,
+                  onChanged: (v) {
+                    setState(() => _brightness = v);
+                    ScreenBrightness.instance
+                        .setApplicationScreenBrightness(v)
+                        .catchError((_) {});
+                    _scheduleHide();
+                  },
+                ),
+              ),
+            ),
+            Positioned(
+              right: 14,
+              top: 0,
+              bottom: 0,
+              width: 44,
+              child: Center(
+                child: _sideBar(
+                  isBrightness: false,
+                  value: _volume,
+                  onChanged: (v) {
+                    setState(() => _volume = v);
+                    VolumeController.instance.setVolume(v);
+                    _scheduleHide();
+                  },
+                ),
+              ),
+            ),
+          ],
           if (_loadFailed)
             Center(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -313,41 +397,6 @@ class _PlayerPageState extends State<PlayerPage> {
             )
           else if (_buffering && (_playing || _duration == Duration.zero))
             const Center(child: AppLoader(radius: 20)),
-          if (_gestureKind != null)
-            Center(
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: .65),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(
-                    _gestureKind == 'brightness'
-                        ? Icons.brightness_6
-                        : (_volume == 0
-                            ? Icons.volume_off
-                            : Icons.volume_up),
-                    color: Colors.white,
-                    size: 30,
-                  ),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    width: 120,
-                    child: LinearProgressIndicator(
-                      value: _gestureKind == 'brightness'
-                          ? _brightness
-                          : _volume,
-                      minHeight: 4,
-                      backgroundColor: Colors.white24,
-                      valueColor:
-                          const AlwaysStoppedAnimation(AppColors.brand),
-                    ),
-                  ),
-                ]),
-              ),
-            ),
           if (_zoomLabel != null)
             Positioned(
               top: 64,

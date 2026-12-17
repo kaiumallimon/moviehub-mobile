@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'dart:io';
 
 import 'package:background_downloader/background_downloader.dart';
@@ -110,6 +112,8 @@ class DownloadService {
   Box? _box;
   bool _started = false;
   final Set<String> _fallbackDone = {};
+  Future<void> _startLock = Future.value();
+  int _counter = 0;
 
   Future<void> init() async {
     if (_started) return;
@@ -301,6 +305,36 @@ class DownloadService {
     String? poster,
     String? episodeTitle,
     bool forceSingle = false,
+  }) {
+    // Serialize starts: rapid episode taps must not race on Hive,
+    // task ids, or filenames.
+    final completer = Completer<DownloadRecord>();
+    _startLock = _startLock.then((_) async {
+      try {
+        completer.complete(
+          await _start(
+            postId: postId,
+            title: title,
+            url: url,
+            poster: poster,
+            episodeTitle: episodeTitle,
+            forceSingle: forceSingle,
+          ),
+        );
+      } catch (e, s) {
+        completer.completeError(e, s);
+      }
+    });
+    return completer.future;
+  }
+
+  Future<DownloadRecord> _start({
+    required int postId,
+    required String title,
+    required String url,
+    String? poster,
+    String? episodeTitle,
+    bool forceSingle = false,
   }) async {
     await init();
     for (final r in records.value) {
@@ -310,7 +344,9 @@ class DownloadService {
     }
     // Notification permission (Android 13+); harmless if already granted.
     await FileDownloader().permissions.request(PermissionType.notifications);
-    final taskId = DateTime.now().millisecondsSinceEpoch.toString();
+    final taskId =
+        '${DateTime.now().millisecondsSinceEpoch}-${_counter++}-'
+        '${Random().nextInt(1 << 30)}';
     final displayName = episodeTitle == null ? title : '$title — $episodeTitle';
     final filename = _filenameFor(displayName, url, taskId);
     final record = DownloadRecord(

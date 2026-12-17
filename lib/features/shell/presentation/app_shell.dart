@@ -108,7 +108,7 @@ class _AppShellState extends State<AppShell> {
                     PopupMenuButton<String>(
                       color: AppColors.surfaceElevated,
                       icon: const Icon(
-                          FluentIcons.more_vertical_24_regular,
+                          FluentIcons.more_horizontal_24_regular,
                           color: AppColors.textPrimary),
                       onSelected: (v) => _clearLibrary(context, v),
                       itemBuilder: (_) => const [

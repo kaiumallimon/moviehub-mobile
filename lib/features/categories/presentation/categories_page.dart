@@ -48,6 +48,20 @@ class _CategoriesPageState extends State<CategoriesPage> {
                   if (col == 1) const SizedBox(width: 12),
                   Expanded(
                     child: Column(children: [
+                      if (col == 0)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: SizedBox(
+                            height: 168,
+                            width: double.infinity,
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.end, children: [
+                              Text('Browse', style: GoogleFonts.bricolageGrotesque(fontSize: 40, fontWeight: FontWeight.w800, height: 1.0)),
+                              Text('Categories', style: GoogleFonts.bricolageGrotesque(fontSize: 40, fontWeight: FontWeight.w800, height: 1.0, color: AppColors.brand)),
+                              const SizedBox(height: 8),
+                              Text('${cats.length} collections to explore', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                            ]),
+                          ),
+                        ),
                       for (int i = col; i < cats.length; i += 2)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 12),

@@ -320,7 +320,7 @@ class _PlayerPageState extends State<PlayerPage> {
           ),
           if (_controls) ...[
             Positioned(
-              left: 14,
+              left: 48,
               top: 0,
               bottom: 0,
               width: 44,
@@ -339,7 +339,7 @@ class _PlayerPageState extends State<PlayerPage> {
               ),
             ),
             Positioned(
-              right: 14,
+              right: 48,
               top: 0,
               bottom: 0,
               width: 44,
@@ -437,9 +437,10 @@ class _PlayerPageState extends State<PlayerPage> {
                     const Spacer(),
                     // Center: -10, play/pause, +10
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         _skipButton(-10),
+                        const SizedBox(width: 56),
                         IconButton(
                           onPressed: () {
                             _player.playOrPause();
@@ -451,6 +452,7 @@ class _PlayerPageState extends State<PlayerPage> {
                             size: 72,
                           ),
                         ),
+                        const SizedBox(width: 56),
                         _skipButton(10),
                       ],
                     ),

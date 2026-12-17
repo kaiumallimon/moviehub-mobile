@@ -100,16 +100,16 @@ class MyListStore {
   }
 
   void clearProgress() {
-    libraryVersion.value++;
     for (final key in _box.keys.toList()) {
       if (key.toString().startsWith('progress_')) _box.delete(key);
     }
+    libraryVersion.value++;
   }
 
   void clearWatchlist() {
-    libraryVersion.value++;
     for (final key in _box.keys.toList()) {
       if (key.toString().startsWith('post_')) _box.delete(key);
     }
+    libraryVersion.value++;
   }
 }

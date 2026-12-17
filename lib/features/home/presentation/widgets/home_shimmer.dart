@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_colors.dart';
 class HomeShimmer extends StatelessWidget {
   const HomeShimmer({super.key});
   Widget _box(double w, double h, {double r = 6}) => Container(

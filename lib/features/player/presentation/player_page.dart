@@ -621,7 +621,53 @@ class _PlayerPageState extends State<PlayerPage> {
     ).whenComplete(_scheduleHide);
   }
 
+  static const _languages = {
+    'hin': 'Hindi', 'hi': 'Hindi',
+    'eng': 'English', 'en': 'English',
+    'ben': 'Bengali', 'bn': 'Bengali',
+    'tam': 'Tamil', 'ta': 'Tamil',
+    'tel': 'Telugu', 'te': 'Telugu',
+    'mal': 'Malayalam', 'ml': 'Malayalam',
+    'kan': 'Kannada', 'kn': 'Kannada',
+    'mar': 'Marathi', 'mr': 'Marathi',
+    'pan': 'Punjabi', 'pa': 'Punjabi',
+    'urd': 'Urdu', 'ur': 'Urdu',
+    'kor': 'Korean', 'ko': 'Korean',
+    'jpn': 'Japanese', 'ja': 'Japanese',
+    'spa': 'Spanish', 'es': 'Spanish',
+    'fra': 'French', 'fr': 'French',
+    'deu': 'German', 'ger': 'German', 'de': 'German',
+    'ara': 'Arabic', 'ar': 'Arabic',
+    'zho': 'Chinese', 'chi': 'Chinese', 'zh': 'Chinese',
+    'rus': 'Russian', 'ru': 'Russian',
+    'ita': 'Italian', 'it': 'Italian',
+    'por': 'Portuguese', 'pt': 'Portuguese',
+  };
+
+  String _trackLabel(String? title, String? language, String fallback) {
+    final lang = language?.toLowerCase().trim();
+    var base = _languages[lang] ??
+        (lang != null && lang.isNotEmpty && lang != 'und'
+            ? lang.toUpperCase()
+            : null);
+    final t = title?.trim() ?? '';
+    if (base == null) {
+      // Use the title unless it's a raw code / placeholder.
+      base = (t.isEmpty || t.length <= 3) ? fallback : t;
+    }
+    final lower = t.toLowerCase();
+    if (lower.contains('sdh')) return '$base (SDH)';
+    if (lower.contains('forced')) return '$base (Forced)';
+    return base;
+  }
+
   void _showTracks() {
+    final audios = _tracks.audio
+        .where((t) => t.id != 'auto' && t.id != 'no')
+        .toList();
+    final subtitles = _tracks.subtitle
+        .where((t) => t.id != 'auto' && t.id != 'no')
+        .toList();
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.surface,
@@ -629,57 +675,94 @@ class _PlayerPageState extends State<PlayerPage> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (_) => StatefulBuilder(
-        builder: (_, setSheet) => ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text('Audio',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-            ),
-            for (final t in _tracks.audio)
-              ListTile(
-                title: Text(t.title ?? t.language ?? 'Audio ${t.id}'),
-                subtitle: t.language != null ? Text(t.language!) : null,
-                trailing: _track.audio.id == t.id
-                    ? const Icon(Icons.check, color: AppColors.brand)
-                    : null,
-                onTap: () {
-                  _player.setAudioTrack(t);
-                  setSheet(() {});
-                },
+        builder: (_, setSheet) => Padding(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Audio',
+                      style: TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 8),
+                  if (audios.isEmpty)
+                    const Text('No audio tracks',
+                        style: TextStyle(color: AppColors.textSecondary)),
+                  for (var i = 0; i < audios.length; i++)
+                    _trackTile(
+                      _trackLabel(
+                          audios[i].title, audios[i].language, 'Audio ${i + 1}'),
+                      selected: _track.audio.id == audios[i].id,
+                      onTap: () {
+                        _player.setAudioTrack(audios[i]);
+                        setSheet(() {});
+                      },
+                    ),
+                ],
               ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
-              child: Text('Subtitles',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
             ),
-            ListTile(
-              title: const Text('Off'),
-              trailing: _track.subtitle.id == 'no'
-                  ? const Icon(Icons.check, color: AppColors.brand)
-                  : null,
-              onTap: () {
-                _player.setSubtitleTrack(SubtitleTrack.no());
-                setSheet(() {});
-              },
-            ),
-            for (final t in _tracks.subtitle)
-              ListTile(
-                title: Text(t.title ?? t.language ?? 'Subtitle ${t.id}'),
-                subtitle: t.language != null ? Text(t.language!) : null,
-                trailing: _track.subtitle.id == t.id
-                    ? const Icon(Icons.check, color: AppColors.brand)
-                    : null,
-                onTap: () {
-                  _player.setSubtitleTrack(t);
-                  setSheet(() {});
-                },
+            const SizedBox(width: 32),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Subtitles',
+                      style: TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 8),
+                  _trackTile(
+                    'Off',
+                    selected: _track.subtitle.id == 'no',
+                    onTap: () {
+                      _player.setSubtitleTrack(SubtitleTrack.no());
+                      setSheet(() {});
+                    },
+                  ),
+                  for (var i = 0; i < subtitles.length; i++)
+                    _trackTile(
+                      _trackLabel(subtitles[i].title, subtitles[i].language,
+                          'Subtitle ${i + 1}'),
+                      selected: _track.subtitle.id == subtitles[i].id,
+                      onTap: () {
+                        _player.setSubtitleTrack(subtitles[i]);
+                        setSheet(() {});
+                      },
+                    ),
+                ],
               ),
-          ],
+            ),
+          ]),
         ),
+      ),
+    ).whenComplete(_scheduleHide);
+  }
+
+  Widget _trackTile(String label,
+      {required bool selected, required VoidCallback onTap}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        child: Row(children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                color: selected ? Colors.white : AppColors.textSecondary,
+              ),
+            ),
+          ),
+          if (selected)
+            const Icon(Icons.check, color: AppColors.brand, size: 20),
+        ]),
       ),
     );
   }
+
 }

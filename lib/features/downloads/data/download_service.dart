@@ -98,6 +98,7 @@ class DownloadService {
       ValueNotifier<List<DownloadRecord>>([]);
   Box? _box;
   bool _started = false;
+  final Set<String> _fallbackDone = {};
 
   Future<void> init() async {
     if (_started) return;
@@ -180,6 +181,24 @@ class DownloadService {
         progress: update.status == TaskStatus.complete ? 1 : record.progress,
       );
       _save(record);
+      if (update.status == TaskStatus.failed &&
+          record.fileSize >= 16 * 1024 * 1024 &&
+          !_fallbackDone.contains(record.url)) {
+        // Parallel download failed despite range support: retry once
+        // over a single connection.
+        _fallbackDone.add(record.url);
+        _box?.delete(record.taskId).then((_) {
+          _reload();
+          start(
+            postId: record.postId,
+            title: record.title,
+            url: record.url,
+            poster: record.poster,
+            episodeTitle: record.episodeTitle,
+            forceSingle: true,
+          );
+        });
+      }
       if (update.status == TaskStatus.complete) {
         fileFor(record).then((f) async {
           if (await f.exists()) {
@@ -264,6 +283,7 @@ class DownloadService {
     required String url,
     String? poster,
     String? episodeTitle,
+    bool forceSingle = false,
   }) async {
     await init();
     for (final r in records.value) {
@@ -287,7 +307,7 @@ class DownloadService {
       status: 'enqueued',
       createdAt: DateTime.now().millisecondsSinceEpoch,
     );
-    final totalSize = await _probeRangeSupport(url);
+    final totalSize = forceSingle ? null : await _probeRangeSupport(url);
     final sized = totalSize == null
         ? record
         : record.copyWith(fileSize: totalSize);

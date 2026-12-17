@@ -235,21 +235,6 @@ class _HomePageState extends State<HomePage> {
                                 height: double.infinity,
                                 fit: BoxFit.cover),
                       ),
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.transparent,
-                              Colors.transparent,
-                              Color(0xB30A0B10),
-                              AppColors.background,
-                            ],
-                            stops: [0.0, 0.45, 0.78, 1.0],
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                          ),
-                        ),
-                      ),
                       Positioned(
                         left: 14,
                         top: 14,

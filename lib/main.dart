@@ -17,5 +17,13 @@ class MovieHubApp extends StatelessWidget {
     title: 'MovieHub',
     theme: AppTheme.dark,
     routerConfig: appRouter,
+    scrollBehavior: const BouncingScrollBehavior(),
   );
+}
+
+class BouncingScrollBehavior extends MaterialScrollBehavior {
+  const BouncingScrollBehavior();
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
 }

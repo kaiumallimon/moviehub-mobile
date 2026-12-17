@@ -76,6 +76,117 @@ class _DownloadsPageState extends State<DownloadsPage> {
     );
   }
 
+  Widget _storageGraph(List<DownloadRecord> records) {
+    final complete = records.where((r) => r.isComplete).toList();
+    final total = complete.fold<int>(0, (sum, r) => sum + r.fileSize);
+    final movies = complete
+        .where((r) => r.episodeTitle == null)
+        .fold<int>(0, (sum, r) => sum + r.fileSize);
+    final episodes = total - movies;
+    final active = records.where((r) => r.isActive || r.isPaused).length;
+    const movieColor = AppColors.brand;
+    const episodeColor = Color(0xFF22D3EE);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: .07)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                FluentIcons.storage_24_regular,
+                size: 20,
+                color: AppColors.textSecondary,
+              ),
+              const SizedBox(width: 10),
+              const Text(
+                'Storage used',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+              const Spacer(),
+              Text(
+                total == 0 ? '0 MB' : _size(total),
+                style: const TextStyle(
+                  fontFamily: 'BricolageGrotesque',
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: SizedBox(
+              height: 10,
+              child: total == 0
+                  ? Container(color: AppColors.surfaceElevated)
+                  : Row(
+                      children: [
+                        if (movies > 0)
+                          Expanded(
+                            flex: movies,
+                            child: Container(color: movieColor),
+                          ),
+                        if (episodes > 0)
+                          Expanded(
+                            flex: episodes,
+                            child: Container(color: episodeColor),
+                          ),
+                      ],
+                    ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              _legend(movieColor, 'Movies', _size(movies)),
+              const SizedBox(width: 20),
+              _legend(episodeColor, 'Episodes', _size(episodes)),
+              const Spacer(),
+              Text(
+                '${complete.length} downloaded'
+                '${active > 0 ? ' · $active in progress' : ''}',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _legend(Color color, String label, String value) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 9,
+          height: 9,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          value.isEmpty ? label : '$label $value',
+          style: const TextStyle(
+            fontSize: 12,
+            color: AppColors.textSecondary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -97,11 +208,13 @@ class _DownloadsPageState extends State<DownloadsPage> {
           }
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(20, 120, 20, 40),
-            itemCount: records.length,
-            separatorBuilder: (_, __) =>
-                const Divider(color: AppColors.border, height: 1),
+            itemCount: records.length + 1,
+            separatorBuilder: (_, i) => i == 0
+                ? const SizedBox(height: 6)
+                : const Divider(color: AppColors.border, height: 1),
             itemBuilder: (context, i) {
-              final r = records[i];
+              if (i == 0) return _storageGraph(records);
+              final r = records[i - 1];
               return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 child: Row(

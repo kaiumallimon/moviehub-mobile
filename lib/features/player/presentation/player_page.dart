@@ -229,6 +229,7 @@ class _PlayerPageState extends State<PlayerPage> {
     required bool isBrightness,
     required double value,
     required ValueChanged<double> onChanged,
+    required bool visible,
   }) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -244,7 +245,9 @@ class _PlayerPageState extends State<PlayerPage> {
           left: isBrightness ? 48 : 0,
           right: isBrightness ? 0 : 48,
         ),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        child: Opacity(
+          opacity: visible ? 1 : 0,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
           SizedBox(
             height: 120,
             width: 6,
@@ -321,7 +324,9 @@ class _PlayerPageState extends State<PlayerPage> {
           ),
           if (_loadFailed)
             Center(
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
+              child: Opacity(
+          opacity: visible ? 1 : 0,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Icons.wifi_off, color: Colors.white, size: 44),
                 const SizedBox(height: 12),
                 const Text('Could not load this video',
@@ -508,7 +513,7 @@ class _PlayerPageState extends State<PlayerPage> {
               ),
             ),
           ),
-          if (_controls) ...[
+          ...[
             Positioned(
               left: 0,
               top: size.height * .2,
@@ -518,6 +523,7 @@ class _PlayerPageState extends State<PlayerPage> {
                 child: _sideBar(
                   isBrightness: true,
                   value: _brightness,
+                  visible: _controls,
                   onChanged: (v) {
                     setState(() => _brightness = v);
                     ScreenBrightness.instance
@@ -537,6 +543,7 @@ class _PlayerPageState extends State<PlayerPage> {
                 child: _sideBar(
                   isBrightness: false,
                   value: _volume,
+                  visible: _controls,
                   onChanged: (v) {
                     setState(() => _volume = v);
                     VolumeController.instance.setVolume(v);
@@ -629,6 +636,8 @@ class _PlayerPageState extends State<PlayerPage> {
       builder: (_) => StatefulBuilder(
         builder: (_, setSheet) => Padding(
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
+          child: Opacity(
+          opacity: visible ? 1 : 0,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('Playback speed',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),

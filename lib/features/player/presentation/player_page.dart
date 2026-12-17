@@ -433,31 +433,70 @@ class _PlayerPageState extends State<PlayerPage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (_) => ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
-            child: Text('Playback speed',
+      builder: (_) => StatefulBuilder(
+        builder: (_, setSheet) => Padding(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Text('Playback speed',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-          ),
-          for (final s in speeds)
-            ListTile(
-              title: Text(s == 1.0 ? 'Normal (1x)' : '${s}x'),
-              trailing: _rate == s
-                  ? const Icon(Icons.check, color: AppColors.brand)
-                  : null,
-              onTap: () {
-                setState(() => _rate = s);
-                _player.setRate(s);
-                Navigator.pop(context);
-                _scheduleHide();
-              },
+            const SizedBox(height: 12),
+            Text(
+              _rate == 1.0 ? 'Normal' : '${_rate}x',
+              style: const TextStyle(
+                fontSize: 34,
+                fontWeight: FontWeight.w800,
+                color: AppColors.brand,
+              ),
             ),
-        ],
+            const SizedBox(height: 8),
+            SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                trackHeight: 4,
+                thumbShape:
+                    const RoundSliderThumbShape(enabledThumbRadius: 11),
+                overlayShape:
+                    const RoundSliderOverlayShape(overlayRadius: 20),
+                activeTrackColor: AppColors.brand,
+                inactiveTrackColor: Colors.white.withValues(alpha: .25),
+                thumbColor: AppColors.brand,
+                tickMarkShape: const RoundSliderTickMarkShape(
+                    tickMarkRadius: 3),
+                activeTickMarkColor: Colors.white,
+                inactiveTickMarkColor: Colors.white54,
+              ),
+              child: Slider(
+                value: _rate,
+                min: speeds.first,
+                max: speeds.last,
+                divisions: speeds.length - 1,
+                onChanged: (v) {
+                  setSheet(() {});
+                  setState(() => _rate = v);
+                  _player.setRate(v);
+                },
+              ),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (final s in speeds)
+                  Text(
+                    s == 1.0 ? '1x' : '${s}x',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight:
+                          _rate == s ? FontWeight.w800 : FontWeight.w500,
+                      color: _rate == s
+                          ? Colors.white
+                          : AppColors.textSecondary,
+                    ),
+                  ),
+              ],
+            ),
+          ]),
+        ),
       ),
-    );
+    ).whenComplete(_scheduleHide);
   }
 
   void _showTracks() {

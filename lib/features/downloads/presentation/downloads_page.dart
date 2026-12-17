@@ -82,6 +82,7 @@ class _DownloadsPageState extends State<DownloadsPage> {
       appBar: AppBar(
         backgroundColor: AppColors.background,
         elevation: 0,
+        centerTitle: true,
         leading: IconButton(
           onPressed: () => context.pop(),
           icon: const Icon(FluentIcons.arrow_left_24_regular),

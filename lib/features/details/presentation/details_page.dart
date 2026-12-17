@@ -67,6 +67,7 @@ class _DetailsPageState extends State<DetailsPage> {
         _details = PostDetails.fromJson(Map<String, dynamic>.from(data));
       }
       setState(() => _loading = false);
+      if (_details != null) appBarTitle.value = _details!.title;
       _loadSimilar();
     } catch (_) {
       if (!mounted) return;

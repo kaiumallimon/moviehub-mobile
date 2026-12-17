@@ -241,16 +241,16 @@ class _HomePageState extends State<HomePage> {
                         left: 0,
                         right: 0,
                         bottom: 0,
-                        height: 320,
+                        height: 360,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
                                 Colors.transparent,
-                                Color(0x8C000000),
-                                Color(0xEB000000)
+                                Color(0xB3000000),
+                                Color(0xF7000000)
                               ],
-                              stops: [0.0, 0.45, 1.0],
+                              stops: [0.0, 0.35, 1.0],
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                             ),

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
@@ -16,24 +14,21 @@ class SplashPage extends StatefulWidget {
 }
 
 class _SplashPageState extends State<SplashPage> {
-  Timer? _timer;
-
   @override
   void initState() {
     super.initState();
-    _timer = Timer(const Duration(milliseconds: 2200), _enter);
+    _enter();
   }
 
   Future<void> _enter() async {
-    final reachable = await ServerStatus.isCircleFtpReachable();
+    // Probe runs alongside the splash animation; the logo stays on
+    // screen until we navigate, however long the check takes.
+    final results = await Future.wait([
+      ServerStatus.isCircleFtpReachable(),
+      Future<void>.delayed(const Duration(milliseconds: 2200)),
+    ]);
     if (!mounted) return;
-    context.go(reachable ? '/' : '/offline');
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
+    context.go(results.first == true ? '/' : '/offline');
   }
 
   @override
@@ -57,14 +52,6 @@ class _SplashPageState extends State<SplashPage> {
                       end: const Offset(1, 1),
                       duration: 900.ms,
                       curve: Curves.easeOutCubic,
-                    )
-                    .then(delay: 700.ms)
-                    .fadeOut(duration: 500.ms, curve: Curves.easeIn)
-                    .scale(
-                      begin: const Offset(1, 1),
-                      end: const Offset(1.15, 1.15),
-                      duration: 500.ms,
-                      curve: Curves.easeIn,
                     ),
           ),
           const Positioned(

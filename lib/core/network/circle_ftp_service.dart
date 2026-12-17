@@ -9,6 +9,10 @@ class CircleFtpService {
   }
   Future<dynamic> categories() => get('/api/categories');
   Future<dynamic> homePosts() => get('/api/home-page/getHomePagePosts');
+  Future<Map<String, dynamic>> homeSections() async {
+    final data = await homePosts();
+    return data is Map ? Map<String, dynamic>.from(data) : {};
+  }
   Future<dynamic> posts({int page = 1, int limit = 20}) => get('/api/posts', query: {'page': page, 'limit': limit});
   Future<dynamic> search(String term) => get('/api/posts', query: {'searchTerm': term, 'order': 'desc'});
   Future<dynamic> postDetails(Object id) => get('/api/posts/$id');

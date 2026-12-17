@@ -13,7 +13,7 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 class _HomePageState extends State<HomePage> {
-  late Future<List<MoviePost>> _future;
+  late Future<Map<String, List<MoviePost>>> _future;
   Timer? _heroTimer;
   int _heroIndex = 0;
   @override
@@ -29,14 +29,17 @@ class _HomePageState extends State<HomePage> {
     _heroTimer?.cancel();
     super.dispose();
   }
-  Future<List<MoviePost>> _load() async {
-    final data = await sl<CircleFtpService>().homePosts();
-    final list = data is List ? data : (data is Map ? (data['latestPost'] ?? data['data'] ?? data['posts'] ?? []) : []);
-    return [for (final e in list as List) if (e is Map) MoviePost.fromJson(Map<String, dynamic>.from(e))];
+  Future<Map<String, List<MoviePost>>> _load() async {
+    final data = await sl<CircleFtpService>().homeSections();
+    return {
+      for (final e in data.entries)
+        if (e.value is List)
+          e.key: [for (final item in e.value as List) if (item is Map) MoviePost.fromJson(Map<String, dynamic>.from(item))],
+    }..removeWhere((_, v) => v.isEmpty);
   }
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<MoviePost>>(
+    return FutureBuilder<Map<String, List<MoviePost>>>(
       future: _future,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
@@ -45,7 +48,8 @@ class _HomePageState extends State<HomePage> {
         if (snap.hasError) {
           return Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('Could not load home feed.\n${snap.error}', textAlign: TextAlign.center)));
         }
-        final posts = snap.data ?? [];
+        final sections = snap.data ?? {};
+        final posts = sections.values.isEmpty ? <MoviePost>[] : sections.values.first;
         if (posts.isEmpty) return const Center(child: Text('No titles yet'));
         final featured = posts.take(5).toList();
         final hero = featured[_heroIndex % featured.length];
@@ -129,22 +133,31 @@ class _HomePageState extends State<HomePage> {
                 ),
               ],
             ),
-            const Padding(padding: EdgeInsets.fromLTRB(20, 20, 20, 12),
-                child: Text('Trending Now', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
-            SizedBox(
-              height: 165,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                itemCount: posts.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder: (_, i) => MovieCard(post: posts[i]),
+            for (final section in sections.entries) ...[
+              Padding(padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+                  child: Text(_sectionTitle(section.key), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+              SizedBox(
+                height: 165,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  itemCount: section.value.length,
+                  itemBuilder: (_, i) => Padding(
+                    padding: EdgeInsets.only(right: i == section.value.length - 1 ? 0 : 8),
+                    child: MovieCard(post: section.value[i]),
+                  ),
+                ),
               ),
-            ),
+            ],
             const SizedBox(height: 110),
           ],
         );
       },
     );
   }
+}
+
+String _sectionTitle(String key) {
+  final spaced = key.replaceAllMapped(RegExp(r'([a-z])([A-Z])'), (m) => '${m[1]} ${m[2]}');
+  return spaced[0].toUpperCase() + spaced.substring(1);
 }

@@ -23,6 +23,7 @@ class DownloadRecord {
     this.createdAt = 0,
     this.speedMBps = 0,
     this.etaSeconds = 0,
+    this.detailsJson,
   });
   final String taskId;
   final int postId;
@@ -37,6 +38,9 @@ class DownloadRecord {
   final int createdAt;
   final double speedMBps;
   final int etaSeconds;
+
+  /// Full post-details JSON snapshot, so the details page works offline.
+  final String? detailsJson;
 
   bool get isComplete => status == 'complete';
   bool get isActive =>
@@ -54,6 +58,7 @@ class DownloadRecord {
     int? fileSize,
     double? speedMBps,
     int? etaSeconds,
+    String? detailsJson,
   }) => DownloadRecord(
     taskId: taskId,
     postId: postId,
@@ -68,6 +73,7 @@ class DownloadRecord {
     createdAt: createdAt,
     speedMBps: speedMBps ?? this.speedMBps,
     etaSeconds: etaSeconds ?? this.etaSeconds,
+    detailsJson: detailsJson ?? this.detailsJson,
   );
 
   Map<String, dynamic> toJson() => {
@@ -82,6 +88,7 @@ class DownloadRecord {
     'progress': progress,
     'fileSize': fileSize,
     'createdAt': createdAt,
+    'detailsJson': detailsJson,
   };
 
   factory DownloadRecord.fromJson(Map<dynamic, dynamic> j) => DownloadRecord(
@@ -96,6 +103,7 @@ class DownloadRecord {
     progress: (j['progress'] as num?)?.toDouble() ?? 0,
     fileSize: (j['fileSize'] as num?)?.toInt() ?? 0,
     createdAt: (j['createdAt'] as num?)?.toInt() ?? 0,
+    detailsJson: j['detailsJson'] as String?,
   );
 }
 
@@ -140,9 +148,7 @@ class DownloadService {
       groupNotificationId: 'moviehub-downloads',
     );
     // Allow several downloads at once instead of one-by-one queueing.
-    await downloader.configure(
-      globalConfig: (Config.holdingQueue, (3, 3, 3)),
-    );
+    await downloader.configure(globalConfig: (Config.holdingQueue, (3, 3, 3)));
     downloader.updates.listen(_onUpdate);
     try {
       await downloader.start();
@@ -271,6 +277,25 @@ class DownloadService {
     return dir;
   }
 
+  /// Stored details snapshot for a post, if any download carries one.
+  String? detailsSnapshotFor(int postId) {
+    for (final r in records.value) {
+      if (r.postId == postId && (r.detailsJson?.isNotEmpty ?? false)) {
+        return r.detailsJson;
+      }
+    }
+    return null;
+  }
+
+  /// Backfill the details snapshot onto older downloads of this post.
+  Future<void> attachDetails(int postId, String detailsJson) async {
+    for (final r in List.of(records.value)) {
+      if (r.postId == postId && r.detailsJson != detailsJson) {
+        await _save(r.copyWith(detailsJson: detailsJson));
+      }
+    }
+  }
+
   Future<File> fileFor(DownloadRecord record) async {
     final dir = await _dir();
     return File('${dir.path}/${record.filename}');
@@ -320,6 +345,7 @@ class DownloadService {
     required String url,
     String? poster,
     String? episodeTitle,
+    String? detailsJson,
     bool forceSingle = false,
   }) {
     // Serialize starts: rapid episode taps must not race on Hive,
@@ -334,6 +360,7 @@ class DownloadService {
             url: url,
             poster: poster,
             episodeTitle: episodeTitle,
+            detailsJson: detailsJson,
             forceSingle: forceSingle,
           ),
         );
@@ -350,6 +377,7 @@ class DownloadService {
     required String url,
     String? poster,
     String? episodeTitle,
+    String? detailsJson,
     bool forceSingle = false,
   }) async {
     await init();
@@ -373,6 +401,7 @@ class DownloadService {
       filename: filename,
       poster: poster,
       episodeTitle: episodeTitle,
+      detailsJson: detailsJson,
       status: 'enqueued',
       createdAt: DateTime.now().millisecondsSinceEpoch,
     );

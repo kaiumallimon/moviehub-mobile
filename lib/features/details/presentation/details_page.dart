@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -30,6 +31,7 @@ class DetailsPage extends StatefulWidget {
 
 class _DetailsPageState extends State<DetailsPage> {
   PostDetails? _details;
+  String? _rawDetailsJson;
   bool _loading = true;
   bool _failed = false;
   bool _expanded = false;
@@ -65,16 +67,31 @@ class _DetailsPageState extends State<DetailsPage> {
       if (!mounted) return;
       if (data is Map) {
         _details = PostDetails.fromJson(Map<String, dynamic>.from(data));
+        _rawDetailsJson = jsonEncode(data);
+        // Keep offline snapshots fresh for anything already downloaded.
+        DownloadService.instance.attachDetails(widget.id, _rawDetailsJson!);
       }
       setState(() => _loading = false);
       if (_details != null) appBarTitle.value = _details!.post.title;
       _loadSimilar();
     } catch (_) {
       if (!mounted) return;
+      // Offline: fall back to the snapshot stored with a download.
+      final snapshot = DownloadService.instance.detailsSnapshotFor(widget.id);
+      if (snapshot != null) {
+        try {
+          final data = jsonDecode(snapshot);
+          if (data is Map) {
+            _details = PostDetails.fromJson(Map<String, dynamic>.from(data));
+            _rawDetailsJson = snapshot;
+          }
+        } catch (_) {}
+      }
       setState(() {
         _loading = false;
-        _failed = true;
+        _failed = _details == null;
       });
+      if (_details != null) appBarTitle.value = _details!.post.title;
     }
   }
 
@@ -222,6 +239,7 @@ class _DetailsPageState extends State<DetailsPage> {
       url: episode.link,
       poster: post.poster ?? post.backdrop,
       episodeTitle: _isSeries(post) ? episode.title : null,
+      detailsJson: _rawDetailsJson,
     );
     if (mounted) showAppSnackBar(context, 'Download started');
   }

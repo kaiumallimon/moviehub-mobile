@@ -226,8 +226,7 @@ class _DetailsPageState extends State<DetailsPage> {
   }
 
   void _play(MoviePost post, {int index = 0}) {
-    debugPrint(
-        'DETAILS play index=$index episodes=${_currentEpisodes.length}');
+    debugPrint('DETAILS play index=$index episodes=${_currentEpisodes.length}');
     if (_currentEpisodes.isEmpty ||
         _currentEpisodes[index].link.trim().isEmpty) {
       showAppSnackBar(context, 'This episode is not available yet');

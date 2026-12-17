@@ -28,7 +28,7 @@ class PlayerArgs {
   final int episodeIndex;
 }
 
-/// Netflix-style player, always portrait (vertical) — never rotates.
+/// Netflix-style player, always landscape fullscreen.
 class PlayerPage extends StatefulWidget {
   const PlayerPage({super.key, required this.args});
 
@@ -66,7 +66,10 @@ class _PlayerPageState extends State<PlayerPage> {
   void initState() {
     super.initState();
     _index = widget.args.episodeIndex;
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _createPlayer(software: false);
     _open(resume: true);
@@ -179,6 +182,7 @@ class _PlayerPageState extends State<PlayerPage> {
       s.cancel();
     }
     _player.dispose();
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
   }
@@ -195,12 +199,7 @@ class _PlayerPageState extends State<PlayerPage> {
           _seekBy(d.globalPosition.dx < w / 2 ? -10 : 10);
         },
         child: Stack(fit: StackFit.expand, children: [
-          Center(
-            child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: Video(controller: _controller, controls: NoVideoControls),
-            ),
-          ),
+          Video(controller: _controller, controls: NoVideoControls),
           if (_buffering) const Center(child: AppLoader(radius: 20)),
           AnimatedOpacity(
             opacity: _controls ? 1 : 0,

@@ -29,10 +29,10 @@ void showAppSnackBar(
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
             decoration: BoxDecoration(
-              color: AppColors.surface.withValues(alpha: .82),
+              color: Colors.white.withValues(alpha: .92),
               borderRadius: BorderRadius.circular(999),
               border: Border.all(
-                color: Colors.white.withValues(alpha: .10),
+                color: Colors.black.withValues(alpha: .08),
               ),
               boxShadow: [
                 BoxShadow(
@@ -51,7 +51,7 @@ void showAppSnackBar(
                   child: Text(
                     message,
                     style: const TextStyle(
-                      color: AppColors.textPrimary,
+                      color: const Color(0xFF14161F),
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
                     ),

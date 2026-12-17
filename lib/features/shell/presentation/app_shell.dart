@@ -194,6 +194,7 @@ class _AppShellState extends State<AppShell> {
                       icon: FluentIcons.settings_24_regular,
                       onTap: () => context.push('/settings'),
                     ),
+                    const SizedBox(width: 10),
                     ValueListenableBuilder(
                       valueListenable: DownloadService.instance.records,
                       builder: (_, records, __) => _AppBarAction(

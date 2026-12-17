@@ -168,7 +168,7 @@ class _AppShellState extends State<AppShell> {
                 filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                 child: Container(
                   height: 64,
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+                  padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
                   decoration: BoxDecoration(
                     color: AppColors.surface.withValues(alpha: .76),
                     borderRadius: BorderRadius.circular(999),

@@ -165,10 +165,21 @@ class _DetailsPageState extends State<DetailsPage> {
                 itemBuilder: (_, i) => MovieCard(
                   post: similar[i],
                   width: double.infinity,
-                  onTap: () => context.push(
-                    '${GoRouterState.of(context).uri.path}/../details/${similar[i].idInt}',
-                    extra: similar[i],
-                  ),
+                  onTap: () {
+                    // Replace the current details id, keeping the branch
+                    // prefix ('' home, '/categories', '/search', '/my-list').
+                    final segments = GoRouterState.of(context)
+                        .uri
+                        .pathSegments
+                        .where((s) => s.isNotEmpty)
+                        .toList();
+                    final detailsAt = segments.lastIndexOf('details');
+                    final prefix = detailsAt <= 0
+                        ? ''
+                        : '/${segments.sublist(0, detailsAt).join('/')}';
+                    context.push('$prefix/details/${similar[i].idInt}',
+                        extra: similar[i]);
+                  },
                 ),
               ),
             ),

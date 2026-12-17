@@ -394,6 +394,8 @@ class _PlayerPageState extends State<PlayerPage> {
             controller: _controller,
             controls: NoVideoControls,
             fit: _zoomFill ? BoxFit.cover : BoxFit.contain,
+            subtitleViewConfiguration:
+                const SubtitleViewConfiguration(visible: true),
           ),
           if (_loadFailed)
             Center(
@@ -949,9 +951,10 @@ class _PlayerPageState extends State<PlayerPage> {
                         selSub = subtitles[i].id;
                         setSheet(() {});
                         await _player.setSubtitleTrack(subtitles[i]);
-                        // Re-apply delay so the new track uses it.
                         final platform = _player.platform;
-                        if (platform is NativePlayer && _subDelay != 0) {
+                        if (platform is NativePlayer) {
+                          await platform.setProperty(
+                              'sub-visibility', 'yes');
                           await platform.setProperty(
                               'sub-delay', _subDelay.toString());
                         }

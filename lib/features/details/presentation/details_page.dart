@@ -194,9 +194,11 @@ class _DetailsPageState extends State<DetailsPage> {
       post.type == 'series' || (_details?.seasons.isNotEmpty ?? false);
 
   void _play(MoviePost post, {int index = 0}) {
-    if (_currentEpisodes.isEmpty) {
+    if (_currentEpisodes.isEmpty ||
+        _currentEpisodes[index].link.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No stream available for this title')),
+        const SnackBar(
+            content: Text('This episode is not available yet')),
       );
       return;
     }

@@ -52,7 +52,8 @@ class PostDetails {
     EpisodeItem? episodeFrom(dynamic e) {
       if (e is! Map) return null;
       final link = (e['link'] ?? e['url'] ?? e['streamUrl'] ?? '').toString();
-      if (link.isEmpty) return null;
+      // Keep episodes whose link is not uploaded yet (empty on the server)
+      // so the season still shows; tapping one reports it unavailable.
       return EpisodeItem(
         title: (e['title'] ?? e['name'] ?? 'Episode').toString(),
         link: link,

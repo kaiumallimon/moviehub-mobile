@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../../core/di/injection.dart';
@@ -12,10 +13,20 @@ class HomePage extends StatefulWidget {
 }
 class _HomePageState extends State<HomePage> {
   late Future<List<MoviePost>> _future;
+  Timer? _heroTimer;
+  int _heroIndex = 0;
   @override
   void initState() {
     super.initState();
     _future = _load();
+    _heroTimer = Timer.periodic(const Duration(seconds: 6), (_) {
+      if (mounted) setState(() => _heroIndex++);
+    });
+  }
+  @override
+  void dispose() {
+    _heroTimer?.cancel();
+    super.dispose();
   }
   Future<List<MoviePost>> _load() async {
     final data = await sl<CircleFtpService>().homePosts();
@@ -35,7 +46,8 @@ class _HomePageState extends State<HomePage> {
         }
         final posts = snap.data ?? [];
         if (posts.isEmpty) return const Center(child: Text('No titles yet'));
-        final hero = posts.first;
+        final featured = posts.take(5).toList();
+        final hero = featured[_heroIndex % featured.length];
         return ListView(
           padding: EdgeInsets.zero,
           children: [
@@ -44,9 +56,12 @@ class _HomePageState extends State<HomePage> {
                 SizedBox(
                   height: MediaQuery.sizeOf(context).height * 0.72,
                   width: double.infinity,
-                  child: hero.backdrop == null && hero.poster == null
-                      ? Container(color: AppColors.surfaceElevated)
-                      : CachedNetworkImage(imageUrl: hero.backdrop ?? hero.poster!, fit: BoxFit.cover),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 800),
+                    child: hero.backdrop == null && hero.poster == null
+                        ? Container(key: ValueKey(hero.id), color: AppColors.surfaceElevated)
+                        : CachedNetworkImage(key: ValueKey(hero.id), imageUrl: hero.backdrop ?? hero.poster!, fit: BoxFit.cover),
+                  ),
                 ),
                 Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -86,6 +101,20 @@ class _HomePageState extends State<HomePage> {
                         icon: const Icon(Icons.add, size: 24),
                         label: const Text('My List', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                       ),
+                    ]),
+                    const SizedBox(height: 16),
+                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      for (var i = 0; i < featured.length; i++)
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                          width: i == _heroIndex % featured.length ? 18 : 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: i == _heroIndex % featured.length ? AppColors.brand : Colors.white.withValues(alpha: .35),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
                     ]),
                   ]),
                 ),

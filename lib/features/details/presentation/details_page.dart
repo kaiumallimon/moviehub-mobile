@@ -507,63 +507,65 @@ class _DetailsPageState extends State<DetailsPage> {
             ],
           ],
           const SizedBox(height: 12),
-          if (!_isSeries(post)) ...[
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () => _download(post),
-                icon: const Icon(
-                  FluentIcons.arrow_download_24_regular,
-                  size: 18,
-                  color: Colors.white,
-                ),
-                label: const Text('Download'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: BorderSide.none,
-                  backgroundColor: Colors.transparent,
-                  textStyle: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
+          Row(
+            children: [
+              if (!_isSeries(post)) ...[
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _download(post),
+                    icon: const Icon(
+                      FluentIcons.arrow_download_24_regular,
+                      size: 18,
+                      color: Colors.white,
+                    ),
+                    label: const Text('Download'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: BorderSide.none,
+                      backgroundColor: Colors.transparent,
+                      textStyle: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
                   ),
-                  padding: const EdgeInsets.symmetric(vertical: 13),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(999),
+                ),
+                const SizedBox(width: 10),
+              ],
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () async {
+                    await store.toggle(post);
+                    if (mounted) setState(() {});
+                  },
+                  icon: Icon(
+                    inList
+                        ? FluentIcons.checkmark_24_filled
+                        : FluentIcons.add_24_filled,
+                    size: 18,
+                    color: inList ? AppColors.brand : Colors.white,
+                  ),
+                  label: Text(inList ? 'In My List' : 'My List'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: BorderSide.none,
+                    backgroundColor: Colors.transparent,
+                    textStyle: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 4),
-          ],
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () async {
-                await store.toggle(post);
-                if (mounted) setState(() {});
-              },
-              icon: Icon(
-                inList
-                    ? FluentIcons.checkmark_24_filled
-                    : FluentIcons.add_24_filled,
-                size: 18,
-                color: inList ? AppColors.brand : Colors.white,
-              ),
-              label: Text(inList ? 'In My List' : 'My List'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: BorderSide.none,
-                backgroundColor: Colors.transparent,
-                textStyle: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 13),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-            ),
+            ],
           ),
         ],
       ),

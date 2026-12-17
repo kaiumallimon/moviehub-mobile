@@ -1,3 +1,4 @@
+import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/di/injection.dart';
@@ -56,17 +57,34 @@ class _CategoriesPageState extends State<CategoriesPage> {
                             child: Material(
                               color: AppColors.surface,
                               borderRadius: BorderRadius.circular(14),
+                              clipBehavior: Clip.antiAlias,
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(14),
+                                splashColor: AppColors.brand.withValues(alpha: .18),
+                                highlightColor: AppColors.brand.withValues(alpha: .08),
                                 onTap: () => context.push('/category/${cats[i].id}?name=${Uri.encodeComponent(cats[i].name)}'),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                                  child: Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: Text(cats[i].name, maxLines: 2, overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                                child: Stack(children: [
+                                  Positioned(
+                                    right: -6, bottom: -18,
+                                    child: Text('${i + 1}'.padLeft(2, '0'),
+                                        style: GoogleFonts.bricolageGrotesque(
+                                            fontSize: 76, fontWeight: FontWeight.w800, height: 1,
+                                            color: AppColors.textPrimary.withValues(alpha: .07))),
                                   ),
-                                ),
+                                  Positioned(
+                                    left: 16, top: 14,
+                                    child: Container(width: 22, height: 3,
+                                        decoration: BoxDecoration(color: AppColors.brand, borderRadius: BorderRadius.circular(2))),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(16, 28, 16, 12),
+                                    child: Align(
+                                      alignment: Alignment.bottomLeft,
+                                      child: Text(cats[i].name, maxLines: 2, overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.bricolageGrotesque(fontSize: 19, fontWeight: FontWeight.w700, height: 1.1)),
+                                    ),
+                                  ),
+                                ]),
                               ),
                             ),
                           ),

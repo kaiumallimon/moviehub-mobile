@@ -41,7 +41,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
           child: GridView.builder(
             padding: const EdgeInsets.fromLTRB(20, 110, 20, 120),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: 2.4),
+                crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: 1.9),
             itemCount: cats.length,
             itemBuilder: (_, i) => Material(
               color: AppColors.surface,
@@ -50,8 +50,8 @@ class _CategoriesPageState extends State<CategoriesPage> {
                 borderRadius: BorderRadius.circular(14),
                 onTap: () => context.push('/category/${cats[i].id}?name=${Uri.encodeComponent(cats[i].name)}'),
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
                     Text(cats[i].name, maxLines: 2, overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                     if (cats[i].type != null) ...[

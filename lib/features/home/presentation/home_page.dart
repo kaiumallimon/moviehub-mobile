@@ -111,11 +111,7 @@ class _HomePageState extends State<HomePage> {
         color: selected
             ? Colors.white
             : Colors.white.withValues(alpha: .14),
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(
-              color: Colors.white.withValues(alpha: selected ? 0 : .22)),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: radius),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           borderRadius: radius,

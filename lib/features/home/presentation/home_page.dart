@@ -120,7 +120,7 @@ class _HomePageState extends State<HomePage> {
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       FilledButton.icon(
                         onPressed: () => context.push('/details/${hero.idInt}', extra: hero),
-                        style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black,
+                        style: FilledButton.styleFrom(backgroundColor: AppColors.brand, foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999))),
                         icon: const Icon(Icons.info_outline, size: 24),

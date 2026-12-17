@@ -237,8 +237,13 @@ class _PlayerPageState extends State<PlayerPage> {
         onChanged((value - d.delta.dy / (h * .6)).clamp(0.0, 1.0));
       },
       child: Container(
-        width: 28,
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        width: double.infinity,
+        height: double.infinity,
+        alignment: isBrightness ? Alignment.centerLeft : Alignment.centerRight,
+        padding: EdgeInsets.only(
+          left: isBrightness ? 48 : 0,
+          right: isBrightness ? 0 : 48,
+        ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           SizedBox(
             height: 120,
@@ -298,6 +303,7 @@ class _PlayerPageState extends State<PlayerPage> {
   @override
   Widget build(BuildContext context) {
     final remaining = _duration - _position;
+    final size = MediaQuery.sizeOf(context);
     return Scaffold(
       backgroundColor: Colors.black,
       body: GestureDetector(
@@ -313,44 +319,6 @@ class _PlayerPageState extends State<PlayerPage> {
             controls: NoVideoControls,
             fit: _zoomFill ? BoxFit.cover : BoxFit.contain,
           ),
-          if (_controls) ...[
-            Positioned(
-              left: 48,
-              top: 0,
-              bottom: 0,
-              width: 44,
-              child: Center(
-                child: _sideBar(
-                  isBrightness: true,
-                  value: _brightness,
-                  onChanged: (v) {
-                    setState(() => _brightness = v);
-                    ScreenBrightness.instance
-                        .setApplicationScreenBrightness(v)
-                        .catchError((_) {});
-                    _scheduleHide();
-                  },
-                ),
-              ),
-            ),
-            Positioned(
-              right: 48,
-              top: 0,
-              bottom: 0,
-              width: 44,
-              child: Center(
-                child: _sideBar(
-                  isBrightness: false,
-                  value: _volume,
-                  onChanged: (v) {
-                    setState(() => _volume = v);
-                    VolumeController.instance.setVolume(v);
-                    _scheduleHide();
-                  },
-                ),
-              ),
-            ),
-          ],
           if (_loadFailed)
             Center(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -540,6 +508,44 @@ class _PlayerPageState extends State<PlayerPage> {
               ),
             ),
           ),
+          if (_controls) ...[
+            Positioned(
+              left: 0,
+              top: size.height * .2,
+              bottom: size.height * .2,
+              width: size.width * .2,
+              child: Center(
+                child: _sideBar(
+                  isBrightness: true,
+                  value: _brightness,
+                  onChanged: (v) {
+                    setState(() => _brightness = v);
+                    ScreenBrightness.instance
+                        .setApplicationScreenBrightness(v)
+                        .catchError((_) {});
+                    _scheduleHide();
+                  },
+                ),
+              ),
+            ),
+            Positioned(
+              right: 0,
+              top: size.height * .2,
+              bottom: size.height * .2,
+              width: size.width * .2,
+              child: Center(
+                child: _sideBar(
+                  isBrightness: false,
+                  value: _volume,
+                  onChanged: (v) {
+                    setState(() => _volume = v);
+                    VolumeController.instance.setVolume(v);
+                    _scheduleHide();
+                  },
+                ),
+              ),
+            ),
+          ],
         ]),
       ),
     );
